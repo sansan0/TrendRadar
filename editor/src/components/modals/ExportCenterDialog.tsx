@@ -118,14 +118,9 @@ export function ExportCenterDialog() {
     })
     downloadBlobFile('trendradar-config.zip', blob)
     notify(
-      t(
-        includeDotEnv
-          ? `已打包下载 ${selectedFiles.length} 个配置文件及完整 docker/.env`
-          : `已打包下载 ${selectedFiles.length} 个配置文件`,
-        includeDotEnv
-          ? `Downloaded ZIP with ${selectedFiles.length} file(s) and docker/.env`
-          : `Downloaded ZIP with ${selectedFiles.length} file(s)`,
-      ),
+      includeDotEnv
+        ? t('已打包下载 {v0} 个配置文件及完整 docker/.env', 'Downloaded ZIP with {v0} file(s) and docker/.env', { v0: selectedFiles.length })
+        : t('已打包下载 {v0} 个配置文件', 'Downloaded ZIP with {v0} file(s)', { v0: selectedFiles.length }),
       'success',
     )
   }
@@ -432,7 +427,7 @@ export function ExportCenterDialog() {
                 <span className="leading-snug">
                   {t(
                     '已有 docker/.env 请优先点「仅复制已填密钥」按行合并，避免覆盖自定义端口或定时。',
-                    'Already have docker/.env? Use "Copy filled only" and merge line-by-line instead of overwriting.',
+                    'Already have docker/.env? Use "Copy filled" and merge line-by-line instead of overwriting.',
                   )}
                 </span>
               </div>

@@ -542,7 +542,7 @@ export function ReportSection() {
         return (
           <InfoTooltip
             content={t(
-              'AI 分析总开关当前已开启：关闭此展示区后后台仍会调用大模型并消耗 Token，建议在「AI 引擎」页关闭分析开关。',
+              'AI 分析总开关当前已开启：关闭此展示区后后台仍会调用大模型并消耗 Token，建议在「AI 引擎与增强」页关闭分析开关。',
               'AI Analysis is ON: hiding this block still calls the LLM and consumes tokens.',
             )}
           >

@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Cloud,
   Cpu,
+  Download,
   ExternalLink,
   FileDiff,
   Globe,
@@ -103,6 +104,7 @@ export function OnboardingSection() {
     setDeployMode,
     setActiveSection,
     openImportDialog,
+    setExportOpen,
     patchConfigValues,
     workspaceMode,
     changedFromDefaults,
@@ -358,7 +360,7 @@ export function OnboardingSection() {
           <ol className="space-y-2 pl-5 text-[13.5px] leading-relaxed text-[var(--text-secondary)] list-decimal">
             <li>
               <strong className="text-[var(--text-primary)]">{t('打包导出', 'Export')}</strong>：
-              {t('点击右上角「导出」，自动体检配置冲突并下载 config.zip（支持一键剥离敏感密钥）。', 'Click Export in the top bar to run health checks and download config.zip.')}
+              {t('在左侧底部点击「配置 → 导出全部配置」（或最后一步点击「完成并导出配置」），自动体检配置冲突并下载 config.zip（支持一键清空敏感密钥）。', 'Open Config → Export All Files in the bottom-left sidebar (or click Finish & Export on the last step) to run health checks and download config.zip (with one-click secret sanitization).')}
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">{t('覆盖目录', 'Overwrite')}</strong>：
@@ -366,10 +368,14 @@ export function OnboardingSection() {
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">{t('注入密钥并启动', 'Configure secrets & start')}</strong>：
-              {t('GitHub Actions 将密钥填入仓库 Secrets；Docker / 本地放入 .env 后启动即可。', 'Add secrets to GitHub Secrets or .env, then start the service.')}
+              {t('GitHub Actions 将密钥填入仓库 Secrets；Docker 按行合并到 docker/.env 后重建容器；本地 Python 保留在 config/config.yaml 启动即可。', 'Add secrets to GitHub Secrets for Actions, merge into docker/.env and recreate containers for Docker, or keep them in local config/config.yaml for local Python.')}
             </li>
           </ol>
-          <div className="pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Button variant="primary" size="xs" onClick={() => setExportOpen(true)}>
+              <Download className="h-3.5 w-3.5" />
+              <span>{t('打开导出配置', 'Open Export Config')}</span>
+            </Button>
             <a
               href={getOfficialDocUrl('editor', lang)}
               target="_blank"

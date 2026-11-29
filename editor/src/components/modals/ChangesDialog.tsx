@@ -354,6 +354,7 @@ export function ChangesDialog({
     workspaceMode,
     openSourceTarget,
     jumpToSource,
+    setActiveSection,
     focusVisual,
     setSourcesSubTab,
     notify,
@@ -365,7 +366,9 @@ export function ChangesDialog({
     return () => window.clearInterval(timer)
   }, [])
 
-  const [compareMode, setCompareMode] = useState<'defaults' | 'baseline'>('defaults')
+  const [compareMode, setCompareMode] = useState<'defaults' | 'baseline'>(() =>
+    hasCustomBaseline && !request.restoreAll ? 'baseline' : 'defaults',
+  )
   const defaults = useMemo(() => getMatchingDefaultFiles(files, templateLang), [files, templateLang])
   const referenceMap = compareMode === 'baseline' && hasCustomBaseline ? baselineFiles : defaults
   const modified = compareMode === 'baseline' && hasCustomBaseline ? dirtyFiles : changedFromDefaults
@@ -647,7 +650,7 @@ export function ChangesDialog({
                       variant="ghost"
                       onClick={() => {
                         onClose()
-                        focusVisual(iss.section)
+                        setActiveSection(iss.section)
                       }}
                     >
                       {t('去修改', 'Inspect')}
@@ -683,7 +686,7 @@ export function ChangesDialog({
               </Button>
             }
           >
-            {t('YAML 语法有误{v0}。可直接点击右上角「恢复此文件」回到初始配置，或打开源码修正后逐项查看。', 'Invalid YAML{v1}. Restore the file or fix the syntax in source to inspect individual fields.', { v0: diff.line ? `（第 ${diff.line} 行）` : '', v1: diff.line ? ` on line ${diff.line}` : '' })}
+            {t('YAML 语法有误{v0}。可直接点击上方「恢复此文件」回到初始配置，或打开源码修正后逐项查看。', 'Invalid YAML{v1}. Click "Restore file" above or fix the syntax in source to inspect individual fields.', { v0: diff.line ? `（第 ${diff.line} 行）` : '', v1: diff.line ? ` on line ${diff.line}` : '' })}
           </Callout>
         ) : diff.type === 'yaml' ? (
           yamlEntries.length ? (

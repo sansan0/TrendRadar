@@ -415,7 +415,10 @@ export function AiSection() {
       active: filterMethod === 'ai',
       label: t('AI 智能筛选', 'AI Smart Filter'),
       crossSection: true,
-      title: t('点击前往「02 内容筛选 · AI 智能筛选」查看或开启', 'Go to 02 Content Filter (AI mode)'),
+      title:
+        workspaceMode === 'pro'
+          ? t('点击前往「内容筛选 · AI 智能筛选」查看或开启', 'Go to Content Filter (AI mode)')
+          : t('点击前往「02 内容筛选 · AI 智能筛选」查看或开启', 'Go to 02 Content Filter (AI mode)'),
       onJump: () => {
         focusVisual('filter', 'pro-anchor-ai-interests', { filterMode: 'ai' })
         if (workspaceMode === 'pro') focusSourceFromForm({ file: 'config.yaml', path: ['ai_filter'] })
@@ -426,7 +429,10 @@ export function AiSection() {
       active: smartSearchActive,
       label: t('Smart 联网搜索', 'Smart Web Search'),
       crossSection: true,
-      title: t('点击前往「01 信息来源 · 定时联网搜索」查看或开启', 'Go to 01 Data Sources (Web Search)'),
+      title:
+        workspaceMode === 'pro'
+          ? t('点击前往「信息来源 · 定时联网搜索」查看或开启', 'Go to Data Sources (Web Search)')
+          : t('点击前往「01 信息来源 · 定时联网搜索」查看或开启', 'Go to 01 Data Sources (Web Search)'),
       onJump: () => {
         setSourcesSubTab('search')
         focusVisual('sources', 'pro-anchor-search')
@@ -1371,10 +1377,17 @@ export function AiSection() {
             '分析提示词模板（一般无需修改）',
             'Analysis Prompt Template (Optional)',
           )}
-          description={t(
-            '内置提示词已针对热点脉络提炼调优；如需自定义文风可在侧边文件栏打开查看',
-            'Built-in prompt is pre-tuned; open in the side file panel only if you want custom tone',
-          )}
+          description={
+            workspaceMode === 'pro'
+              ? t(
+                  '内置提示词已针对热点脉络提炼调优；如需自定义文风可在左侧源码栏打开查看',
+                  'Built-in prompt is pre-tuned; open in the left source pane only if you want custom tone',
+                )
+              : t(
+                  '内置提示词已针对热点脉络提炼调优；如需自定义文风可在侧边文件栏打开查看',
+                  'Built-in prompt is pre-tuned; open in the side file panel only if you want custom tone',
+                )
+          }
           customizedCount={analysisPromptCustomized}
           icon={<FileCode2 className="h-4 w-4" />}
         >
@@ -1722,10 +1735,15 @@ export function AiSection() {
                     )}
                   </div>
                   <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                    {t(
-                      '控制批量标题翻译的系统提示词。程序依赖其逐行对齐格式把译文贴回原新闻，一般不建议自行修改；如确需查看或微调术语，可在侧边栏打开。',
-                      'System prompt for batch headline translation. Output line alignment is strict, so editing is generally not recommended.',
-                    )}
+                    {workspaceMode === 'pro'
+                      ? t(
+                          '控制批量标题翻译的系统提示词。程序依赖其逐行对齐格式把译文贴回原新闻，一般不建议自行修改；如确需查看或微调术语，可在左侧源码栏打开。',
+                          'System prompt for batch headline translation. Output line alignment is strict, so editing is rarely needed; open in the left source pane to inspect.',
+                        )
+                      : t(
+                          '控制批量标题翻译的系统提示词。程序依赖其逐行对齐格式把译文贴回原新闻，一般不建议自行修改；如确需查看或微调术语，可在侧边栏打开。',
+                          'System prompt for batch headline translation. Output line alignment is strict, so editing is generally not recommended.',
+                        )}
                   </p>
                 </div>
 

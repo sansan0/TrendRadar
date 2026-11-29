@@ -909,8 +909,8 @@ function SearchTopicCard({
                   <span>{t('上限 (@N)', 'Limit (@N)')}</span>
                   <InfoTooltip
                     content={t(
-                      '该专题每次最多保留几条搜索结果（如填 10 即写入 @10；留空则使用上方全局默认上限）。',
-                      'Max results kept per run for this topic (e.g. 10 writes @10; blank uses global default).',
+                      '该专题每次最多保留几条搜索结果（如填 10 即写入 @10；留空则使用下方全局默认上限）。',
+                      'Max results kept per run for this topic (e.g. 10 writes @10; blank uses the global default below).',
                     )}
                   >
                     <button
@@ -2423,7 +2423,7 @@ export function SourcesSection() {
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-soft)]/50 px-3.5 py-2 text-xs text-[var(--text-secondary)]">
                 <span>
                   {t(
-                    '当前总开关尚未开启，可先按下方 3 个步骤编辑搜索主题与规则，打开右上角开关即生效。',
+                    '当前总开关尚未开启，可先按下方 3 个步骤编辑搜索主题与规则，打开上方开关即生效。',
                     'Master toggle is currently off — configure the 3 steps below anytime and flip the switch above when ready.',
                   )}
                 </span>
@@ -2451,7 +2451,7 @@ export function SourcesSection() {
                 {
                   step: '3/3',
                   anchor: 'pro-anchor-search-quality',
-                  title: t('结果质量过滤', 'Quality Filter'),
+                  title: t('结果质量控制', 'Result Quality'),
                   meta: `Top ${maxItemsPerTopic} · ${wsMinScore.toFixed(2)}`,
                 },
               ].map((item) => (

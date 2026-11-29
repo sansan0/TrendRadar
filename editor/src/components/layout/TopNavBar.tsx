@@ -286,13 +286,29 @@ export function TopNavBar({
     const ok = await copyToClipboard(content)
     if (ok) {
       setJustCopied(true)
+      const isPro = workspaceMode === 'pro'
       notify(
         sanitizeForGha
-          ? t(
-              '已复制脱敏后的 config.yaml\n可在「配置 → 导出全部配置」查看 GitHub Secrets 清单',
-              'Copied sanitized config.yaml\nOpen Config → Export All for the GitHub Secrets list',
-            )
-          : t('已复制 {v0} 到剪贴板\n可在「配置 → 导出全部配置」打包 ZIP 或脱敏', 'Copied {v0} to clipboard\nOpen Config → Export All for ZIP or sanitization', { v0: copyTargetFile }),
+          ? isPro
+            ? t(
+                '已复制脱敏后的 config.yaml\n可在顶部「配置 → 导出全部配置」查看 GitHub Secrets 清单',
+                'Copied sanitized config.yaml\nOpen Config → Export All Files in the top bar for the GitHub Secrets list',
+              )
+            : t(
+                '已复制脱敏后的 config.yaml\n可在左侧底部「配置 → 导出全部配置」查看 GitHub Secrets 清单',
+                'Copied sanitized config.yaml\nOpen Config → Export All Files in the bottom-left sidebar for the GitHub Secrets list',
+              )
+          : isPro
+            ? t(
+                '已复制 {v0} 到剪贴板\n可在顶部「配置 → 导出全部配置」打包 ZIP 或脱敏',
+                'Copied {v0} to clipboard\nOpen Config → Export All Files in the top bar for ZIP or sanitization',
+                { v0: copyTargetFile },
+              )
+            : t(
+                '已复制 {v0} 到剪贴板\n可在左侧底部「配置 → 导出全部配置」打包 ZIP 或脱敏',
+                'Copied {v0} to clipboard\nOpen Config → Export All Files in the bottom-left sidebar for ZIP or sanitization',
+                { v0: copyTargetFile },
+              ),
         'success',
       )
       setTimeout(() => setJustCopied(false), 1800)

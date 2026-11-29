@@ -377,7 +377,7 @@ export function runHealthCheck(
           titleZh: `检测到 ${exposed.length} 项敏感密钥直接写在 config.yaml 中`,
           titleEn: `${exposed.length} secret(s) detected in config.yaml`,
           descZh: `包含：${exposed.slice(0, 4).join('、')}${exposed.length > 4 ? ' 等' : ''}。GitHub 仓库切勿提交明文密钥，请在「导出配置」中开启自动脱敏并改用 GitHub Secrets。`,
-          descEn: `Detected: ${exposed.slice(0, 4).join(', ')}. Enable sanitization in Export Center and move them to GitHub Secrets.`,
+          descEn: `Detected: ${exposed.slice(0, 4).join(', ')}. Enable sanitization in Export Config and move them to GitHub Secrets.`,
         })
       }
 

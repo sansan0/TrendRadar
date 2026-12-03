@@ -32,7 +32,7 @@ class AIClient:
                 - EXTRA_PARAMS: 透传给 LiteLLM 的额外参数（可选），如
                   extra_headers、top_p、presence_penalty、stop 等
         """
-        self.model = config.get("MODEL", "deepseek/deepseek-chat")
+        self.model = config.get("MODEL", "deepseek/deepseek-flash")
         self.api_key = config.get("API_KEY") or os.environ.get("AI_API_KEY", "")
         self.api_base = config.get("API_BASE", "")
         self.temperature = config.get("TEMPERATURE", 1.0)
@@ -92,6 +92,13 @@ class AIClient:
         # 添加 fallback 模型（如果配置了）
         if self.fallback_models:
             params["fallbacks"] = self.fallback_models
+
+        # deepseek-flash 默认开启思考模式，显式关闭以保持非思考调用
+        if self.model.endswith("deepseek-flash"):
+            params["extra_body"] = {
+                **(self.extra_params.get("extra_body") or {}),
+                "thinking": {"type": "disabled"},
+            }
 
         # 合并配置文件中的 extra_params（如自定义请求头 extra_headers），
         # 再用调用方 kwargs 覆盖；两者均不覆盖上方已确定的核心参数，

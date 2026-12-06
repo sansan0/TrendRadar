@@ -144,12 +144,6 @@ After communication, the author indicated no concerns about server pressure, but
 
 ## 🪄 Sponsors
 
-> **[DeepSider API](https://www.deepsiderapi.com/?utm_source=trendradar)** provides unified access to leading AI models, including GPT, Claude, Gemini, and DeepSeek, through a single API key. It uses official channels from major providers, with no account pools or reverse-engineered APIs. Pay-as-you-go billing and real-time usage monitoring make it easy to add AI to your automated workflows.
-
-<a href="https://www.deepsiderapi.com/?utm_source=trendradar"><img src="_image/banner-deepsider.webp" alt="DeepSider API: one API key connects leading AI models worldwide; official channels from major providers, with no account pools or reverse-engineered APIs" width="100%"></a>
-
-<br>
-
 <p align="center">
 <a href="https://trendradar.sandev.cc/en/sponsors/">Interested in sponsoring? View sponsorship and partnership details</a>
 </p>
@@ -193,17 +187,17 @@ This contributes to the sustainable maintenance of the project and the growth of
 <a href="https://ocr.sandev.cc/en/"><img src="_image/sanframe-icon.webp" alt="SanFrame" width="72" height="72"></a>
 </td>
 <td align="left">
-<strong>A workspace for your clipboard and collected material</strong><br>
-Keep everyday screenshots, copied text, and file references locally on your computer with automatic source-app tags, mixed-type groups across images, text, and files, notes, highlighted search snippets, and related records. Includes frozen/scrolling capture with annotation, offline OCR, batch PDF recognition, and optional models for tables and formulas.
+<strong>Clipboard &amp; Material Workspace · Major UI Redesign</strong><br>
+Fresh off a full-interface overhaul: collapsible sidebar, waterfall &amp; six group views, Quick Picker (<code>Win+V</code> / <code>⌘+⌥+V</code>), sharp Space Quick Peek, and local-only Notes &amp; Plans workspaces. Keeps screenshots, copied text and file references locally with crop/annotation, offline &amp; in-image OCR, offline document previews and batch PDF recognition.
 <br><br>
-Mirror selected records and images one-way to a Markdown folder for tools like Obsidian. Use the built-in AI assistant or external MCP clients to search material and organize mixed-type groups, tags, and pins—while you control access scope, permissions, and local privacy (block private records or share redacted text only).
-<br><br>
-Pair Windows and macOS computers once to reconnect automatically on your local network with rule-based selective sync, and exchange text, images, and files with the SanFrame Transfer Android app. All features are free to use, with no account required.
+Opt into the multi-provider AI assistant (including keyless local Ollama), external MCP, partial image blur and one-way Markdown mirroring for Obsidian (all off by default), plus Windows/macOS LAN sync and Android transfer. All built-in features are free without an account (optional online APIs follow provider billing).
 <br><br>
 <a href="https://ocr.sandev.cc/en/"><strong>Explore SanFrame →</strong></a>
 </td>
 </tr>
 </table>
+
+<a href="https://ocr.sandev.cc/en/"><img src="_image/sanframe-waterfall.jpg" alt="SanFrame major UI redesign: collapsible sidebar and waterfall workspace" width="100%"></a>
 
 <br>
 

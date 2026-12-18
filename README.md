@@ -1212,7 +1212,7 @@ ai_translation:
 使用 AI 大模型对推送内容进行深度分析，自动生成热点洞察报告
 
 - **智能分析**：自动分析热点趋势、关键词热度、跨平台关联、潜在影响
-- **多提供商**：基于 LiteLLM 统一接口，支持 100+ AI 提供商（DeepSeek、OpenAI、Gemini、Anthropic、本地 Ollama 等），还支持备用模型自动切换
+- **多提供商** 通过 LiteLLM 接入 DeepSeek、OpenAI、Gemini 和本地 Ollama 等服务，支持按顺序切换备用模型。
 - **分析模式独立**：AI 的分析范围可以和推送不同——推送只发新增消息（避免打扰），但 AI 可以分析当天全部新闻（看完整趋势）
 - **灵活推送**：可选仅原始内容、仅 AI 分析、或两者都推送
 - **自定义提示词**：通过 `config/ai_analysis_prompt.txt` 自定义分析角度
@@ -2120,10 +2120,7 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
 
    这是 v5.0.0 的核心功能，让 AI 帮你总结和分析新闻，建议尝试。
 
-   **配置方法：**
-   在 GitHub Secrets (或 `.env` / `config.yaml`) 中添加：
-   - `AI_API_KEY`: 你的 API Key（支持 DeepSeek、OpenAI 等）
-   - `AI_PROVIDER`: 服务商名称（如 `deepseek`, `openai`）
+   在 GitHub Secrets 中设置 `AI_API_KEY`。直连 DeepSeek 时，保留 `config/config.yaml` 中 `ai.model` 的默认值 `deepseek/deepseek-flash` 即可。要覆盖模型，请设置 `AI_MODEL`，格式为 `提供商/模型名`。
 
    就这样，无需复杂部署，下次推送时你就会看到智能分析报告了。
 
@@ -2831,7 +2828,8 @@ TrendRadar 提供两个独立的 Docker 镜像，可根据需求选择部署：
    | `FEISHU_WEBHOOK_URL` | `notification.channels.feishu.webhook_url` | `https://...` | 飞书 Webhook（多账号用 `;` 分隔） |
    | `AI_ANALYSIS_ENABLED` | `ai_analysis.enabled` | `true` / `false` | 是否启用 AI 分析（v5.0.0 新增） |
    | `AI_API_KEY` | `ai.api_key` | `sk-xxx...` | AI API Key（ai_analysis 和 ai_translation 共享） |
-   | `AI_PROVIDER` | `ai.provider` | `deepseek` / `openai` / `gemini` | AI 提供商 |
+   | `AI_MODEL` | `ai.model` | `deepseek/deepseek-flash` | 模型标识 |
+   | `AI_API_BASE` | `ai.api_base` | `https://example.com/v1` | 自定义 API 地址，直连 DeepSeek 可留空 |
    | `S3_*` | `storage.remote.*` | - | 远程存储配置（5 个参数） |
 
    **配置优先级**：环境变量 > config.yaml
@@ -3110,15 +3108,57 @@ docker run -d --name trendradar-mcp `
 
 > ⚠️ **注意**：单独运行时，确保当前目录下有 `config/` 和 `output/` 文件夹，且包含配置文件和新闻数据。
 
+**MCP 远程访问与令牌**
+
+Compose 默认将容器内的 `3333` 端口发布到宿主机 `127.0.0.1:3333`。`MCP_PORT` 只调整宿主机端口。同机 Nginx 反向代理可保留 `MCP_HOST=127.0.0.1`，仅对外提供 HTTPS。
+
+在运行 Compose 的环境或服务器的 `docker/.env` 中设置随机的 `MCP_HTTP_TOKEN`，然后执行 `docker compose up -d --force-recreate trendradar-mcp`。单独使用 `docker run` 时从环境传入 `-e MCP_HTTP_TOKEN`。令牌留空时关闭认证。启用后，客户端每次请求都要携带 `Authorization: Bearer <令牌>`。请勿把令牌放在 URL 中或提交到仓库。详见[远程访问、Nginx 配置和 SSH 隧道](mcp_doc/MCP_USER_GUIDE.md#远程访问)。
+
 **验证服务**：
 
 ```bash
-# 检查 MCP 服务健康状态
-curl http://127.0.0.1:3333/mcp
+# 启用令牌后，未认证请求应返回 401。请确认后再开放 HTTPS 代理
+curl -i --max-time 5 http://127.0.0.1:3333/mcp
 
 # 查看 MCP 服务日志
 docker logs -f trendradar-mcp
 ```
+
+<details>
+<summary>远程连接 VPS 的完整示例（HTTPS 或 SSH）</summary>
+
+**第一步，在服务器上启用认证。** 使用支持 `MCP_HTTP_TOKEN` 的镜像和 Compose 文件。运行 `python -c "import secrets; print(secrets.token_urlsafe(32))"` 生成令牌。若使用 `docker/.env`，用生成的值替换整个占位符，保留本机监听。
+
+```dotenv
+MCP_HOST=127.0.0.1
+MCP_PORT=3333
+MCP_HTTP_TOKEN=<生成的随机令牌>
+```
+
+按上文重建 MCP 容器并检查响应。确认无令牌时返回 `401` 且包含 `WWW-Authenticate: Bearer` 后，再对外提供服务。旧镜像可能忽略令牌设置。
+
+**第二步，在同机 Nginx 中转发请求。** 将这段配置加入已启用 HTTPS 且证书有效的 `server` 块。若修改了宿主机端口，同步调整 `proxy_pass`。执行 `nginx -t` 检查通过后重载 Nginx。
+
+```nginx
+location = /mcp {
+    proxy_pass http://127.0.0.1:3333;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Authorization $http_authorization;
+    proxy_buffering off;
+    proxy_read_timeout 3600s;
+}
+```
+
+**第三步，配置客户端。** 选择 Streamable HTTP，填写 `https://mcp.example.com/mcp`（换成自己的域名）。每次请求都要携带 `Authorization: Bearer <令牌>`。有专用 Bearer Token 输入框时只填令牌值。连接后先列出工具，再试一次只读查询。
+
+**个人使用也可选 SSH 隧道。** 若客户端只能填写网址且两端本地用户均可信，可跳过上述 HTTPS 方案。让 VPS 上的 MCP 仅对本机开放，令牌留空，不对外代理。替换 SSH 用户名和主机名后，在客户端电脑执行以下命令并保持连接，客户端填写 `http://127.0.0.1:13333/mcp`。
+
+```bash
+ssh -N -L 127.0.0.1:13333:127.0.0.1:3333 user@your-vps
+```
+
+</details>
 
 **在 AI 客户端中配置**：
 
@@ -3129,7 +3169,7 @@ MCP 服务启动后，根据不同客户端进行配置：
 - 类型：`streamableHttp`
 - URL：`http://127.0.0.1:3333/mcp`
 
-**Claude Desktop / Cline**（JSON 配置）：
+**支持 `streamableHttp` 的客户端（JSON 配置示例）**
 ```json
 {
   "mcpServers": {
@@ -3141,7 +3181,7 @@ MCP 服务启动后，根据不同客户端进行配置：
 }
 ```
 
-> 💡 **提示**：MCP 服务仅监听本地端口（127.0.0.1），确保安全性。如需远程访问，请自行配置反向代理和认证。
+> 上面的客户端示例适用于未启用认证的本机连接。启用令牌后，请在客户端配置 Bearer Token 或自定义请求头。
 
 </details>
 
@@ -3486,36 +3526,43 @@ app:
 
 #### 怎么开启 AI 分析？
 
-最简单的方法是通过环境变量配置（推荐 GitHub Secrets 或 .env）。
+GitHub Actions 使用 GitHub Secrets，Docker Compose 使用 `docker/.env`，源码运行时可以在项目根目录的 `.env` 设置。进程已有的环境变量优先于本地 `.env`，未覆盖的配置沿用 `config/config.yaml`。
 
-**必需的配置项**：
+**常用配置项**
 
 | 变量名 | 填什么 | 说明 |
 |-------|-------|------|
 | `AI_ANALYSIS_ENABLED` | `true` | 开启开关 |
 | `AI_API_KEY` | `sk-xxxxxx` | 你的 API Key |
-| `AI_MODEL` | `deepseek/deepseek-chat` | 模型标识（格式：`provider/model`） |
+| `AI_MODEL` | `deepseek/deepseek-flash` | 可选，留空时沿用 `ai.model` |
 
 **支持的 AI 提供商**（基于 LiteLLM，支持 100+ 提供商）：
 
 | 提供商 | AI_MODEL 填什么 | 说明 |
 |-------|----------------|------|
-| **DeepSeek** (推荐) | `deepseek/deepseek-chat` | 性价比极高，适合高频分析 |
+| **DeepSeek** (推荐) | `deepseek/deepseek-flash` | 直连时留空 `AI_API_BASE`。[官方说明](https://api-docs.deepseek.com/zh-cn/)确认旧名 `deepseek-v4-flash` 仍可用 |
 | **OpenAI** | `openai/gpt-4o`<br>`openai/gpt-4o-mini` | GPT-4o 系列 |
-| **Google Gemini** | `gemini/gemini-1.5-flash`<br>`gemini/gemini-1.5-pro` | Gemini 系列 |
-| **自定义 API** | 任意格式 | 配合 `AI_API_BASE` 使用 |
+| **Google Gemini** | `gemini/gemini-3.5-flash-lite` | LiteLLM 明确标记不支持温度的模型会自动跳过该参数 |
+| **OpenAI 兼容网关** | `openai/网关给出的模型名` | 将 `AI_API_BASE` 设为网关的基础地址 |
 
 > 💡 **新特性**：现已基于 [LiteLLM](https://github.com/BerriAI/litellm) 统一接口，支持 100+ AI 提供商，配置更简单、错误处理更完善。
 
-**可选配置项**：
+**可选配置项**
 
-| 变量名 | 默认值 | 说明 |
+| 配置项 | 模板默认值 | 说明 |
 |-------|-------|------|
 | `AI_API_BASE` | (自动) | 自定义 API 地址（如 OneAPI、本地模型） |
-| `AI_TEMPERATURE` | `1.0` | 采样温度（0-2，越高越随机） |
-| `AI_MAX_TOKENS` | `5000` | 最大生成 token 数 |
-| `AI_TIMEOUT` | `120` | 请求超时时间（秒） |
-| `AI_NUM_RETRIES` | `2` | 失败重试次数 |
+| `ai.temperature` | `1.0` | 采样温度 |
+| `ai.max_tokens` | `5000` | 最大生成 token 数，设为 0 时 TrendRadar 不指定上限 |
+| `ai.timeout` | `120` | 请求超时秒数，进程环境变量 `AI_TIMEOUT` 可覆盖 |
+| `ai.num_retries` | `1` | 失败重试次数 |
+| `ai.fallback_models` | `[]` | 主模型失败后依次尝试的备用模型 |
+
+在 `config/config.yaml` 的 `ai` 段设置以上 `ai.*` 参数。随附的 Compose 和 Actions 配置未转发 `AI_TIMEOUT`，这两种部署请直接改 `ai.timeout`。
+
+**备用模型如何选**
+
+使用同一个 OpenAI 兼容网关时，主备模型都用 `openai/` 前缀。切换到其他提供商时，LiteLLM 不会沿用主模型的密钥、地址和自定义请求头。请给运行进程单独设置目标提供商凭据，例如 OpenAI 的 `OPENAI_API_KEY`。不需要备用模型时保留空列表即可。
 
 #### 进阶玩法：AI 翻译
 
@@ -3848,7 +3895,7 @@ MCP Inspector 是官方调试工具，用于测试 MCP 连接：
 
 #### HTTP 模式
 
-**服务地址**：`http://localhost:3333/mcp`
+默认地址为 `http://127.0.0.1:3333/mcp`。本机脚本和 `uv run trendradar-mcp --transport http` 默认仅监听本机。需要监听所有 IPv4 接口时，显式添加 `--host 0.0.0.0`。远程访问请先配置 `MCP_HTTP_TOKEN` 和 [HTTPS 反向代理](mcp_doc/MCP_USER_GUIDE.md#远程访问)。stdio 不受影响。
 
 **基本配置模板**：
 ```json

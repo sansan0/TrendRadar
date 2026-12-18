@@ -1157,7 +1157,7 @@ Open the generated HTML report in a browser for a calm minimalist layout and ric
 Use AI models to deeply analyze push content, automatically generate trending insights report
 
 - **Smart Analysis**: Automatically analyze trending topics, keyword popularity, cross-platform correlation, potential impact
-- **Multi Provider**: Built on LiteLLM unified interface, supports 100+ AI providers (DeepSeek, OpenAI, Gemini, Anthropic, local Ollama, etc.), with automatic fallback model switching
+- **Multiple providers** via LiteLLM, including DeepSeek, OpenAI, Gemini and local Ollama. Backup models are tried in order.
 - **Independent Analysis Mode**: AI analysis scope can differ from push content — push only new items (less noise), while AI analyzes the full day's news (complete trend picture)
 - **Flexible Push**: Choose original content only, AI analysis only, or both
 - **Custom Prompts**: Customize analysis perspective via `config/ai_analysis_prompt.txt`
@@ -2061,10 +2061,7 @@ Templates support two placeholders:
 
    This is a core feature of v5.0.0, letting AI summarize and analyze news for you. Highly recommended.
 
-   **Configuration Method:**
-   Add the following to GitHub Secrets (or `.env` / `config.yaml`):
-   - `AI_API_KEY`: Your API Key (Supports DeepSeek, OpenAI, etc.)
-   - `AI_PROVIDER`: Provider name (e.g., `deepseek`, `openai`)
+   Set `AI_API_KEY` in GitHub Secrets. For direct DeepSeek access, keep the default `ai.model` value of `deepseek/deepseek-flash` in `config/config.yaml`. To override it, set `AI_MODEL` to `provider/model`.
 
    That's it! No complex deployment needed. You'll see the smart analysis report in the next push.
 
@@ -2780,7 +2777,8 @@ current directory/
    | `FEISHU_WEBHOOK_URL` | `notification.channels.feishu.webhook_url` | `https://...` | Feishu Webhook (multi-account use `;` separator) |
    | `AI_ANALYSIS_ENABLED` | `ai_analysis.enabled` | `true` / `false` | Enable AI analysis (v5.0.0 new) |
    | `AI_API_KEY` | `ai.api_key` | `sk-xxx...` | AI API Key (shared by ai_analysis and ai_translation) |
-   | `AI_PROVIDER` | `ai.provider` | `deepseek` / `openai` / `gemini` | AI provider (v5.0.0 new) |
+   | `AI_MODEL` | `ai.model` | `deepseek/deepseek-flash` | Model identifier |
+   | `AI_API_BASE` | `ai.api_base` | `https://example.com/v1` | Custom API endpoint. Leave blank for direct DeepSeek access |
    | `S3_*` | `storage.remote.*` | - | Remote storage config (5 params) |
 
    **Config Priority**: Environment Variables > config.yaml
@@ -3061,15 +3059,57 @@ docker run -d --name trendradar-mcp `
 
 > ⚠️ **Note**: Ensure `config/` and `output/` folders exist in current directory with config files and news data before running.
 
+**Remote MCP access and authentication**
+
+Compose publishes container port `3333` on `127.0.0.1:3333` by default. `MCP_PORT` changes only the host port. When Nginx runs on the host, keep `MCP_HOST=127.0.0.1` and expose only HTTPS.
+
+Set `MCP_HTTP_TOKEN` to a random secret in the Compose environment or the server's `docker/.env`, then run `docker compose up -d --force-recreate trendradar-mcp`. For standalone containers, pass `-e MCP_HTTP_TOKEN` to `docker run` to inherit it from the host. An empty value disables authentication. When enabled, clients must send `Authorization: Bearer <token>` with every request. Keep tokens out of URLs and source control. See the [Nginx and SSH tunnel examples](mcp_doc/MCP_USER_GUIDE.md#远程访问).
+
 **Verify Service**:
 
 ```bash
-# Check MCP service health
-curl http://127.0.0.1:3333/mcp
+# With authentication enabled, verify this returns 401 before exposing the HTTPS proxy
+curl -i --max-time 5 http://127.0.0.1:3333/mcp
 
 # View MCP service logs
 docker logs -f trendradar-mcp
 ```
+
+<details>
+<summary>Connect to a VPS over HTTPS or an SSH tunnel</summary>
+
+**1. Enable authentication on the server.** Use an image and Compose file that support `MCP_HTTP_TOKEN`. Generate a token with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. If using `docker/.env`, replace the entire placeholder with the generated value.
+
+```dotenv
+MCP_HOST=127.0.0.1
+MCP_PORT=3333
+MCP_HTTP_TOKEN=<your-random-token>
+```
+
+Recreate the container and run the check above. Verify that an unauthenticated request returns `401` and `WWW-Authenticate: Bearer` before exposing the service. Older images may ignore the variable.
+
+**2. Forward requests through Nginx on the same host.** Add this location to an HTTPS `server` block with a valid certificate. Match the upstream port to `MCP_PORT`. Run `nginx -t` and reload Nginx after the check passes.
+
+```nginx
+location = /mcp {
+    proxy_pass http://127.0.0.1:3333;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Authorization $http_authorization;
+    proxy_buffering off;
+    proxy_read_timeout 3600s;
+}
+```
+
+**3. Connect the client.** Choose Streamable HTTP and replace the domain in `https://mcp.example.com/mcp` with yours. Send `Authorization: Bearer <token>` on every request. In a dedicated Bearer Token field, enter only the token. List the tools and try a read-only query.
+
+**SSH alternative for personal use.** If your client can only accept a URL and you trust the local users on both machines, skip the HTTPS setup. Keep MCP on the VPS loopback address with no HTTP token or public proxy. Replace the SSH username and host, run the command below on the client machine and keep SSH connected. Use `http://127.0.0.1:13333/mcp` in your client.
+
+```bash
+ssh -N -L 127.0.0.1:13333:127.0.0.1:3333 user@your-vps
+```
+
+</details>
 
 **Configure in AI Clients**:
 
@@ -3080,7 +3120,7 @@ After MCP service starts, configure based on your client:
 - Type: `streamableHttp`
 - URL: `http://127.0.0.1:3333/mcp`
 
-**Claude Desktop / Cline** (JSON config):
+**Example JSON for clients that support `streamableHttp`**
 ```json
 {
   "mcpServers": {
@@ -3092,7 +3132,7 @@ After MCP service starts, configure based on your client:
 }
 ```
 
-> 💡 **Tip**: MCP service only listens on local port (127.0.0.1) for security. For remote access, configure reverse proxy and authentication yourself.
+> These local client examples assume authentication is disabled. If enabled, configure the Bearer token or a custom Authorization header in the client.
 
 </details>
 
@@ -3482,36 +3522,43 @@ After enabling this feature, AI acts as a professional analyst. When pushing a b
 
 #### How to enable AI Analysis?
 
-The simplest way is via environment variables (Recommended for GitHub Secrets or .env).
+Use GitHub Secrets for Actions, `docker/.env` for Docker Compose, or a project-root `.env` file when running from source. Existing process environment variables take precedence over local `.env` values. Other settings come from `config/config.yaml`.
 
-**Required Configurations**:
+**Common settings**
 
 | Variable Name | Value | Description |
 |--------------|-------|-------------|
 | `AI_ANALYSIS_ENABLED` | `true` | Enable switch |
 | `AI_API_KEY` | `sk-xxxxxx` | Your API Key |
-| `AI_MODEL` | `deepseek/deepseek-chat` | Model identifier (format: `provider/model`) |
+| `AI_MODEL` | `deepseek/deepseek-flash` | Optional override for `ai.model` |
 
 **Supported AI Providers** (Based on LiteLLM, supports 100+ providers):
 
 | Provider | AI_MODEL Value | Description |
 |----------|----------------|-------------|
-| **DeepSeek** (Recommended) | `deepseek/deepseek-chat` | Excellent cost-performance ratio for high-frequency analysis |
+| **DeepSeek** (Recommended) | `deepseek/deepseek-flash` | Leave `AI_API_BASE` blank for direct access. [DeepSeek still accepts the old name](https://api-docs.deepseek.com/) `deepseek-v4-flash` |
 | **OpenAI** | `openai/gpt-4o`<br>`openai/gpt-4o-mini` | GPT-4o series |
-| **Google Gemini** | `gemini/gemini-1.5-flash`<br>`gemini/gemini-1.5-pro` | Gemini series |
-| **Custom API** | Any format | Use with `AI_API_BASE` |
+| **Google Gemini** | `gemini/gemini-3.5-flash-lite` | TrendRadar omits temperature when LiteLLM reports it as unsupported |
+| **OpenAI-compatible gateway** | `openai/<gateway-model-id>` | Set `AI_API_BASE` to the gateway's base URL |
 
 > 💡 **New Feature**: Now based on [LiteLLM](https://github.com/BerriAI/litellm) unified interface, supporting 100+ AI providers with simpler configuration and better error handling.
 
-**Optional Configurations**:
+**Optional settings**
 
-| Variable Name | Default | Description |
+| Setting | Template default | Description |
 |--------------|---------|-------------|
 | `AI_API_BASE` | (auto) | Custom API endpoint (e.g., OneAPI, local models) |
-| `AI_TEMPERATURE` | `1.0` | Sampling temperature (0-2, higher = more random) |
-| `AI_MAX_TOKENS` | `5000` | Maximum tokens to generate |
-| `AI_TIMEOUT` | `120` | Request timeout (seconds) |
-| `AI_NUM_RETRIES` | `2` | Number of retries on failure |
+| `ai.temperature` | `1.0` | Sampling temperature |
+| `ai.max_tokens` | `5000` | Set to 0 to omit the token limit in calls to LiteLLM |
+| `ai.timeout` | `120` | Timeout in seconds. The process environment variable `AI_TIMEOUT` overrides it |
+| `ai.num_retries` | `1` | Number of retries on failure |
+| `ai.fallback_models` | `[]` | Backup models to try in order if the primary fails |
+
+Set the `ai.*` fields in the `ai` section of `config/config.yaml`. The bundled Compose and Actions files do not forward `AI_TIMEOUT`, so set `ai.timeout` directly for these deployments.
+
+**Choosing backup models**
+
+For a single OpenAI-compatible gateway, use the `openai/` prefix for every model. A different provider does not inherit the primary model's key, base URL or custom headers. Set its own credentials in the running process, such as `OPENAI_API_KEY` for OpenAI. Leave the list empty if you do not need fallback.
 
 #### Advanced: AI Translation
 
@@ -3840,7 +3887,7 @@ Any client supporting Model Context Protocol can connect to TrendRadar:
 
 #### HTTP Mode
 
-**Service Address**: `http://localhost:3333/mcp`
+The startup scripts and `uv run trendradar-mcp --transport http` listen on `http://127.0.0.1:3333/mcp` by default. To listen on all IPv4 interfaces, explicitly add `--host 0.0.0.0`. For remote access, configure `MCP_HTTP_TOKEN` and an [HTTPS reverse proxy](mcp_doc/MCP_USER_GUIDE.md#远程访问). The stdio transport is unaffected.
 
 **Basic Config Template**:
 ```json

@@ -682,9 +682,10 @@ async def resolve_date_range(expression: str) -> str:
 
 ```python
 from fastmcp import FastMCP
+from . import __version__ as mcp_version
 
-# 创建 FastMCP 应用
-mcp = FastMCP('trendradar-news')
+# 握手时向客户端报告 TrendRadar MCP 的版本。
+mcp = FastMCP('trendradar-news', version=mcp_version)
 
 # 工具实例（单例模式）
 _tools_instances = {}

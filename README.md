@@ -15,8 +15,8 @@
 [![GitHub Stars](https://img.shields.io/github/stars/sansan0/TrendRadar?style=flat-square&logo=github&color=yellow)](https://github.com/sansan0/TrendRadar/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/sansan0/TrendRadar?style=flat-square&logo=github&color=blue)](https://github.com/sansan0/TrendRadar/network/members)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v6.12.0-blue.svg)](https://github.com/sansan0/TrendRadar)
-[![MCP](https://img.shields.io/badge/MCP-v4.2.0-green.svg)](https://github.com/sansan0/TrendRadar)
+[![Version](https://img.shields.io/badge/version-v6.13.0-blue.svg)](https://github.com/sansan0/TrendRadar)
+[![MCP](https://img.shields.io/badge/MCP-v5.0.0-green.svg)](https://github.com/sansan0/TrendRadar)
 [![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar?style=flat-square&logo=docker&logoColor=white&label=TrendRadar%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar)
 [![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar-mcp?style=flat-square&logo=docker&logoColor=white&label=MCP%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar-mcp)
 [![RSS](https://img.shields.io/badge/RSS-订阅源支持-orange.svg?style=flat-square&logo=rss&logoColor=white)](#rss-订阅源支持v450-新增)
@@ -227,25 +227,13 @@
 
 <a name="-支持项目"></a>
 
-### 🧩 作者的另一款工具：SanFrame
+### 🧩 作者的另一款工具 · SanFrame
 
-<table role="presentation">
-<tr>
-<td width="96" align="center">
-<a href="https://ocr.sandev.cc/"><img src="_image/sanframe-icon.webp" alt="SanFrame" width="72" height="72"></a>
-</td>
-<td align="left">
-<strong>剪贴板与资料管理工作台 · 全新界面大改版</strong><br>
-迎来覆盖整个界面的重大升级：可折叠侧栏、瀑布流与六视图组合、快捷选择浮窗（<code>Win+V</code> / <code>⌘+⌥+V</code>）、高清空格速览，以及仅留本机的「笔记」与「计划」工作区。截图、复制内容与文件引用自动留存本机，内置标注裁剪、离线与图内 OCR、离线文档预览及 PDF 批量识别。
-<br><br>
-支持多模型 AI 助手（含本地免密钥 Ollama）、外部 MCP、图片局部打码与 Obsidian 单向 Markdown 镜像（均默认关闭，按授权运行）；支持 Windows / macOS 局域网同步及安卓端互传。内置功能全部免费、无需账号（自配第三方在线服务按服务商计费）。
-<br><br>
-<a href="https://ocr.sandev.cc/"><strong>了解 SanFrame →</strong></a>
-</td>
-</tr>
-</table>
+<a href="https://ocr.sandev.cc/zh/"><img src="_image/banner-sanframe.webp" alt="访问 SanFrame 官网，了解剪贴板与资料管理工作台" width="100%"></a>
 
-<a href="https://ocr.sandev.cc/"><img src="_image/sanframe-waterfall.jpg" alt="SanFrame 全新界面大改版：可折叠侧栏与真瀑布流工作台" width="100%"></a>
+**拖一拖，零碎内容就能成组。** 截图、复制的文字和文件随手收在本机，直接拖进笔记、画板或计划。随时回看关联原图，用完一键归档。还可按需接入 AI、跨设备互传。
+
+**[了解并下载 SanFrame →](https://ocr.sandev.cc/zh/)** · Windows / macOS · 全部功能免费 · 无需账号 · [零遥测](https://ocr.sandev.cc/zh/privacy/)
 
 <br>
 
@@ -254,6 +242,24 @@
 > **📌 查看最新更新**：**[原仓库更新日志](https://github.com/sansan0/TrendRadar?tab=readme-ov-file#-更新日志)** ：
 - **提示**：建议查看【历史更新】，明确具体的【功能内容】
 
+
+### 2026/12/18 - v6.13.0
+
+- **可视化配置编辑器**支持 8 种界面语言。引导模式可以逐步配置新闻来源和筛选规则，专业模式可对照源码与表单编辑 7 个文件。导出前可预览报告、检查差异或恢复之前的配置。
+- **DeepSeek Flash** 的默认模型名统一为 `deepseek/deepseek-flash`。已有配置中的 `deepseek/deepseek-v4-flash` 仍可使用，无需为此重写配置。
+- **AI 分析**升级至 LiteLLM 1.114.1，按主模型和备用模型各自的能力处理温度参数，并修复 Windows 下分词器词表换行导致的校验失败。
+- **本地配置**在启动和运行 `--doctor` 时会先读取项目根目录的 `.env`，已有环境变量优先。只查询新闻时无需等待模型库加载。
+
+### 2026/12/18 - mcp-v5.0.0
+
+> **升级后，HTTP 默认仅限本机访问。** 命令行和启动脚本（`start-http.bat`、`start-http.sh`）的默认监听地址从 `0.0.0.0` 改为 `127.0.0.1`。如果之前使用默认设置从其他设备直连，请改用 [HTTPS 反向代理](#https-反向代理)或 [SSH 隧道](#ssh-隧道)。本机和 stdio 用户无需调整。
+
+- **远程认证**可通过 `MCP_HTTP_TOKEN` 启用。留空时关闭认证，启用后每次请求都要携带 Bearer 令牌。开放 HTTPS 代理前，请确认不带令牌的请求返回 `401`。
+- **Docker Compose** 现在只用 `MCP_PORT` 设置宿主机端口，容器内仍监听 `3333`。使用令牌时请同时更新 Compose 文件和 MCP 镜像。
+- **命令行与版本显示**已修复。`trendradar-mcp` 现在会按启动参数运行。客户端握手返回 TrendRadar MCP 的版本号，启动日志单独显示 FastMCP 4.2.10。
+
+<details>
+<summary>👉 点击展开：<strong>历史更新</strong></summary>
 
 ### 2026/11/21 - v6.12.0
 
@@ -268,10 +274,6 @@
 - **新增 4 个联网搜索 MCP 工具**：AI 客户端现可直接查询历史搜索记录（`get_latest_web_search`）、按关键词检索过往搜索内容（`search_web_history`）、查看联网搜索状态（`get_web_search_status`），以及按需发起实时全网搜索（`live_web_search`）
 - **网页正文读取增强**：`read_article` 工具新增 DeepSeek Fetch 正文抓取支持，AI 需要深读某条搜索结果或新闻原文时可直接获取干净 Markdown 正文
 - **配置资源与云端同步补全**：新增 `config://search-queries` 资源供 AI 读取当前搜索任务；远程存储同步同步支持 `search/{date}.db` 搜索数据库
-
-
-<details>
-<summary>👉 点击展开：<strong>历史更新</strong></summary>
 
 ### 2026/10/13 - v6.11.0
 
@@ -1065,7 +1067,7 @@ frequency_words.txt 文件增加了一个【必须词】功能，使用 + 号
 
 专业模式可对照编辑主配置、时间线、关键词、搜索主题和三份 AI 文本，共七个文件。选中源码中的字段或段落，右侧表单会跟随定位。修改表单也会同步写回源码。
 
-支持中英文界面切换和英文配置模板，方便按熟悉的语言设置运行参数、关键词和调度规则。
+界面支持简体中文、繁体中文、英语、德语、日语、韩语、俄语和土耳其语。配置模板提供中英文两种版本。
 
 👉 **在线体验**：[https://sansan0.github.io/TrendRadar/](https://sansan0.github.io/TrendRadar/)
 
@@ -1232,7 +1234,7 @@ ai_translation:
 
 ### **AI 智能分析（v3.0.0 新增）**
 
-基于 MCP (Model Context Protocol) 协议的 AI 对话分析系统，让你用自然语言深度挖掘新闻数据
+用支持 MCP 的 AI 客户端查询新闻和分析趋势。数据放在另一台电脑或 VPS 上时，可以通过 [HTTPS 反向代理和 Bearer 令牌](#https-反向代理)或 [SSH 隧道](#ssh-隧道)连接，无需向公网开放 3333 端口。
 
 > **💡 使用提示**：AI 功能需要本地新闻数据支持
 > - 项目自带测试数据，可立即体验功能
@@ -3108,7 +3110,7 @@ docker run -d --name trendradar-mcp `
 
 > ⚠️ **注意**：单独运行时，确保当前目录下有 `config/` 和 `output/` 文件夹，且包含配置文件和新闻数据。
 
-**MCP 远程访问与令牌**
+**MCP 远程访问与令牌（mcp-v5.0.0 起）**
 
 Compose 默认将容器内的 `3333` 端口发布到宿主机 `127.0.0.1:3333`。`MCP_PORT` 只调整宿主机端口。同机 Nginx 反向代理可保留 `MCP_HOST=127.0.0.1`，仅对外提供 HTTPS。
 
@@ -3124,41 +3126,7 @@ curl -i --max-time 5 http://127.0.0.1:3333/mcp
 docker logs -f trendradar-mcp
 ```
 
-<details>
-<summary>远程连接 VPS 的完整示例（HTTPS 或 SSH）</summary>
-
-**第一步，在服务器上启用认证。** 使用支持 `MCP_HTTP_TOKEN` 的镜像和 Compose 文件。运行 `python -c "import secrets; print(secrets.token_urlsafe(32))"` 生成令牌。若使用 `docker/.env`，用生成的值替换整个占位符，保留本机监听。
-
-```dotenv
-MCP_HOST=127.0.0.1
-MCP_PORT=3333
-MCP_HTTP_TOKEN=<生成的随机令牌>
-```
-
-按上文重建 MCP 容器并检查响应。确认无令牌时返回 `401` 且包含 `WWW-Authenticate: Bearer` 后，再对外提供服务。旧镜像可能忽略令牌设置。
-
-**第二步，在同机 Nginx 中转发请求。** 将这段配置加入已启用 HTTPS 且证书有效的 `server` 块。若修改了宿主机端口，同步调整 `proxy_pass`。执行 `nginx -t` 检查通过后重载 Nginx。
-
-```nginx
-location = /mcp {
-    proxy_pass http://127.0.0.1:3333;
-    proxy_http_version 1.1;
-    proxy_set_header Connection "";
-    proxy_set_header Authorization $http_authorization;
-    proxy_buffering off;
-    proxy_read_timeout 3600s;
-}
-```
-
-**第三步，配置客户端。** 选择 Streamable HTTP，填写 `https://mcp.example.com/mcp`（换成自己的域名）。每次请求都要携带 `Authorization: Bearer <令牌>`。有专用 Bearer Token 输入框时只填令牌值。连接后先列出工具，再试一次只读查询。
-
-**个人使用也可选 SSH 隧道。** 若客户端只能填写网址且两端本地用户均可信，可跳过上述 HTTPS 方案。让 VPS 上的 MCP 仅对本机开放，令牌留空，不对外代理。替换 SSH 用户名和主机名后，在客户端电脑执行以下命令并保持连接，客户端填写 `http://127.0.0.1:13333/mcp`。
-
-```bash
-ssh -N -L 127.0.0.1:13333:127.0.0.1:3333 user@your-vps
-```
-
-</details>
+从其他设备连接 VPS 上的 MCP 时，请参考 [HTTPS 反向代理](#https-反向代理)或 [SSH 隧道](#ssh-隧道)的完整示例。
 
 **在 AI 客户端中配置**：
 
@@ -3933,7 +3901,50 @@ MCP Inspector 是官方调试工具，用于测试 MCP 连接：
 
 </details>
 
+### MCP 远程访问
 
+#### HTTPS 反向代理
+
+**第一步，在服务器上启用认证。** 使用 TrendRadar MCP 5.0.0 或更高版本，运行 `python -c "import secrets; print(secrets.token_urlsafe(32))"` 生成令牌。不要把真实令牌提交到仓库。
+
+从源码启动时，在项目根目录的 `.env` 中设置 `MCP_HTTP_TOKEN`，然后重启 HTTP 服务。使用 Docker Compose 时，更新镜像和 Compose 文件，在 `docker/.env` 中用生成的值替换整个占位符。
+
+```dotenv
+MCP_HOST=127.0.0.1
+MCP_PORT=3333
+MCP_HTTP_TOKEN=<生成的随机令牌>
+```
+
+Docker Compose 用户需在 `docker` 目录执行 `docker compose up -d --force-recreate trendradar-mcp`。无论采用哪种启动方式，都要在服务器上发送一次不带令牌的请求。若修改了端口，请替换下方的 `3333`。
+
+```bash
+curl -i --max-time 5 http://127.0.0.1:3333/mcp
+```
+
+确认无令牌时返回 `401` 且包含 `WWW-Authenticate: Bearer` 后，再对外提供服务。旧镜像可能忽略令牌设置。
+
+**第二步，在同机 Nginx 中转发请求。** 将这段配置加入已启用 HTTPS 且证书有效的 `server` 块。若修改了宿主机端口，同步调整 `proxy_pass`。执行 `nginx -t` 检查通过后重载 Nginx。
+
+```nginx
+location = /mcp {
+    proxy_pass http://127.0.0.1:3333;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Authorization $http_authorization;
+    proxy_buffering off;
+    proxy_read_timeout 3600s;
+}
+```
+
+**第三步，配置客户端。** 选择 Streamable HTTP，填写 `https://mcp.example.com/mcp`（换成自己的域名）。每次请求都要携带 `Authorization: Bearer <令牌>`。有专用 Bearer Token 输入框时只填令牌值。连接后先列出工具，再试一次只读查询。
+
+#### SSH 隧道
+
+若客户端只能填写网址且两端本地用户均可信，可跳过上述 HTTPS 方案。让 VPS 上的 MCP 仅对本机开放，令牌留空，不对外代理。替换 SSH 用户名和主机名后，在客户端电脑执行以下命令并保持连接，客户端填写 `http://127.0.0.1:13333/mcp`。
+
+```bash
+ssh -N -L 127.0.0.1:13333:127.0.0.1:3333 user@your-vps
+```
 
 ### 常见问题
 

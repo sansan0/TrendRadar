@@ -17,7 +17,8 @@ from unittest.mock import patch
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
 KEYWORDS = "[WORD_GROUPS]\n人工智能\n机器学习\n"
-BANNER = f"TrendRadar MCP Server - FastMCP {version('fastmcp')}"
+MCP_VERSION = (SOURCE_ROOT / "version_mcp").read_text(encoding="utf-8").strip()
+BANNER = f"TrendRadar MCP Server v{MCP_VERSION} (FastMCP {version('fastmcp')})"
 
 
 def stdio_roundtrip(source_root, keywords=KEYWORDS):
@@ -117,6 +118,8 @@ def stdio_roundtrip(source_root, keywords=KEYWORDS):
                 "clientInfo": {"name": "stdio-regression-test", "version": "1.0"},
             }})
             initialized = receive(1)
+            if initialized["serverInfo"]["version"] != MCP_VERSION:
+                raise AssertionError(f"Unexpected MCP version: {initialized['serverInfo']}")
             if "tools" not in initialized["capabilities"]:
                 raise AssertionError("Server did not advertise tools")
             send({"jsonrpc": "2.0", "method": "notifications/initialized"})

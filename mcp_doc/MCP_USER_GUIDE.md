@@ -2,7 +2,7 @@
 
 TrendRadar 新闻热点聚合系统的 MCP (Model Context Protocol) 工具服务器使用手册。
 
-服务器使用 **FastMCP 4** 和 **MCP Python SDK 2**，支持 stdio 和 Streamable HTTP。启动信息会显示当前安装的 FastMCP 版本。
+服务器使用 **FastMCP 4** 和 **MCP Python SDK 2**，支持 stdio 和 Streamable HTTP。从 TrendRadar MCP 5.0.0 起，客户端握手中的 `serverInfo.version` 返回 TrendRadar MCP 的版本号。启动日志会分别显示服务版本和 FastMCP 版本。
 
 ---
 
@@ -85,6 +85,8 @@ python -m mcp_server.server [选项]
 
 ## 远程访问
 
+> **从 4.x 升级后，HTTP 默认仅限本机访问。** 命令行和启动脚本的默认监听地址从 `0.0.0.0` 改为 `127.0.0.1`。如果之前从其他设备直接访问服务器的 3333 端口，请按下方步骤迁移。本机连接和 stdio 无需调整。
+
 在 VPS 上使用 MCP，推荐让同机 Nginx 通过 HTTPS 提供 `/mcp`，后端继续使用 `127.0.0.1:3333`。只需个人使用且客户端只能填写 URL 时，也可以使用下方的 SSH 隧道。
 
 ### 1. 为 HTTP 启用令牌
@@ -92,7 +94,7 @@ python -m mcp_server.server [选项]
 启动前设置环境变量 `MCP_HTTP_TOKEN`。未设置或留空时关闭认证，stdio 不受影响。可用 `python -c "import secrets; print(secrets.token_urlsafe(32))"` 生成随机令牌，保存在密码管理器中。持有令牌的人可以调用全部 MCP 工具，包括推送通知和触发抓取，请仅与可信客户端共享。
 
 - **直接运行**时，将 `MCP_HTTP_TOKEN` 设置到启动进程的环境中，重启 MCP 服务。无需修改 `config.yaml`。
-- **Docker Compose** 用户可在运行 Compose 的环境中设置变量，或在部署机器的 `docker/.env` 中填写 `MCP_HTTP_TOKEN`，不要提交真实令牌。使用支持认证的镜像和新版 Compose 文件，在 `docker` 目录执行 `docker compose up -d --force-recreate trendradar-mcp`。保留 `MCP_HOST=127.0.0.1`，`MCP_PORT` 只改变宿主机端口，容器内仍监听 `0.0.0.0:3333`。
+- **Docker Compose** 用户可在运行 Compose 的环境中设置变量，或在部署机器的 `docker/.env` 中填写 `MCP_HTTP_TOKEN`，不要提交真实令牌。使用 TrendRadar MCP 5.0.0 或更高版本的镜像和配套 Compose 文件，在 `docker` 目录执行 `docker compose up -d --force-recreate trendradar-mcp`。保留 `MCP_HOST=127.0.0.1`，`MCP_PORT` 只改变宿主机端口，容器内仍监听 `0.0.0.0:3333`。
 - **单独使用 docker run** 时，先在宿主机环境中设置令牌，再添加 `-e MCP_HTTP_TOKEN -p 127.0.0.1:3333:3333`。
 
 开放代理前，先在服务器上执行以下命令。未携带令牌时应返回 **401**，并包含 `WWW-Authenticate: Bearer`。如果返回其他状态，请先检查镜像版本、环境变量和端口映射。

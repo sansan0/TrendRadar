@@ -8,6 +8,7 @@ from typing import List, Optional, Dict, Union
 from dotenv import load_dotenv
 from fastmcp import FastMCP, __version__ as fastmcp_version
 
+from . import __version__ as mcp_version
 from .http_auth import http_auth_middleware
 from .tools.data_query import DataQueryTools
 from .tools.analytics import AnalyticsTools
@@ -22,7 +23,7 @@ from .utils.date_parser import DateParser
 from .utils.errors import MCPError
 
 
-mcp = FastMCP('trendradar-news')
+mcp = FastMCP('trendradar-news', version=mcp_version)
 
 # 全局工具实例（在第一次请求时初始化）
 _tools_instances = {}
@@ -1326,7 +1327,7 @@ def run_server(
 
     print()
     print("=" * 60)
-    print(f"  TrendRadar MCP Server - FastMCP {fastmcp_version}")
+    print(f"  TrendRadar MCP Server v{mcp_version} (FastMCP {fastmcp_version})")
     print("=" * 60)
     print(f"  传输模式: {transport.upper()}")
 

@@ -14,8 +14,8 @@ Deploy in <strong>30 seconds</strong> — Say goodbye to endless scrolling, only
 [![GitHub Stars](https://img.shields.io/github/stars/sansan0/TrendRadar?style=flat-square&logo=github&color=yellow)](https://github.com/sansan0/TrendRadar/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/sansan0/TrendRadar?style=flat-square&logo=github&color=blue)](https://github.com/sansan0/TrendRadar/network/members)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v6.12.0-blue.svg)](https://github.com/sansan0/TrendRadar)
-[![MCP](https://img.shields.io/badge/MCP-v4.2.0-green.svg)](https://github.com/sansan0/TrendRadar)
+[![Version](https://img.shields.io/badge/version-v6.13.0-blue.svg)](https://github.com/sansan0/TrendRadar)
+[![MCP](https://img.shields.io/badge/MCP-v5.0.0-green.svg)](https://github.com/sansan0/TrendRadar)
 [![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar?style=flat-square&logo=docker&logoColor=white&label=TrendRadar%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar)
 [![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar-mcp?style=flat-square&logo=docker&logoColor=white&label=MCP%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar-mcp)
 [![RSS](https://img.shields.io/badge/RSS-Feed_Support-orange.svg?style=flat-square&logo=rss&logoColor=white)](#rss-feed-support-v450-new)
@@ -179,25 +179,13 @@ This contributes to the sustainable maintenance of the project and the growth of
 
 <a name="-support-project"></a>
 
-### 🧩 Another tool by the author: SanFrame
+### 🧩 SanFrame by the creator of TrendRadar
 
-<table role="presentation">
-<tr>
-<td width="96" align="center">
-<a href="https://ocr.sandev.cc/en/"><img src="_image/sanframe-icon.webp" alt="SanFrame" width="72" height="72"></a>
-</td>
-<td align="left">
-<strong>Clipboard &amp; Material Workspace · Major UI Redesign</strong><br>
-Fresh off a full-interface overhaul: collapsible sidebar, waterfall &amp; six group views, Quick Picker (<code>Win+V</code> / <code>⌘+⌥+V</code>), sharp Space Quick Peek, and local-only Notes &amp; Plans workspaces. Keeps screenshots, copied text and file references locally with crop/annotation, offline &amp; in-image OCR, offline document previews and batch PDF recognition.
-<br><br>
-Opt into the multi-provider AI assistant (including keyless local Ollama), external MCP, partial image blur and one-way Markdown mirroring for Obsidian (all off by default), plus Windows/macOS LAN sync and Android transfer. All built-in features are free without an account (optional online APIs follow provider billing).
-<br><br>
-<a href="https://ocr.sandev.cc/en/"><strong>Explore SanFrame →</strong></a>
-</td>
-</tr>
-</table>
+<a href="https://ocr.sandev.cc/en/"><img src="_image/banner-sanframe.webp" alt="Visit SanFrame, a workspace for your clipboard and files" width="100%"></a>
 
-<a href="https://ocr.sandev.cc/en/"><img src="_image/sanframe-waterfall.jpg" alt="SanFrame major UI redesign: collapsible sidebar and waterfall workspace" width="100%"></a>
+**Drag items together to group them.** Collect screenshots, copied text and files on your computer, then drop them into notes, boards or plans. Revisit linked images anytime and archive items in one click. AI assistance and device transfers are optional.
+
+**[Explore and download SanFrame →](https://ocr.sandev.cc/en/)** · Windows / macOS · All features free · No account required · [Zero telemetry](https://ocr.sandev.cc/en/privacy/)
 
 <br>
 
@@ -206,6 +194,24 @@ Opt into the multi-provider AI assistant (including keyless local Ollama), exter
 >**📌 Check Latest Updates**: **[Original Repository Changelog](https://github.com/sansan0/TrendRadar?tab=readme-ov-file#-changelog)**:
 - **Tip**: Check [Changelog] to understand specific [Features]
 
+
+### 2026/12/18 - v6.13.0
+
+- **The visual editor** now supports eight interface languages. Guided mode walks you through sources and filters. Pro mode lets you edit seven files with source and form views side by side. Preview reports, review changes or restore earlier settings before exporting.
+- **DeepSeek Flash** now defaults to `deepseek/deepseek-flash`. Existing configurations using `deepseek/deepseek-v4-flash` still work without changes.
+- **AI analysis** now uses LiteLLM 1.114.1 and handles temperature settings separately for the primary and fallback models. This release also fixes a Windows tokenizer checksum failure caused by line endings.
+- **Local configuration** now loads the project’s `.env` at startup and during `--doctor`. Existing environment variables take precedence. News queries no longer wait for the model library to load.
+
+### 2026/12/18 - mcp-v5.0.0
+
+> **Breaking change for remote HTTP clients.** The default HTTP bind address changed from `0.0.0.0` to `127.0.0.1` for the command line and both startup scripts (`start-http.bat` and `start-http.sh`). If you relied on the old default to connect from another machine, switch to an [HTTPS reverse proxy](#https-reverse-proxy) or an [SSH tunnel](#ssh-tunnel). Local and stdio clients need no changes.
+
+- **Remote authentication** is optional. Set `MCP_HTTP_TOKEN` to require a Bearer token on every request. An empty value disables authentication. Before exposing the HTTPS proxy, verify that a request without a token returns `401`.
+- **Docker Compose** now applies `MCP_PORT` only to the host. The container still listens on `3333`. Update both the Compose file and the MCP image to use token authentication.
+- **Client connections** now respect the command-line options passed to `trendradar-mcp`. The handshake reports the TrendRadar MCP version. The startup log lists FastMCP 4.2.10 separately.
+
+<details>
+<summary>👉 Click to expand: <strong>Historical Updates</strong></summary>
 
 ### 2026/11/21 - v6.12.0
 
@@ -220,10 +226,6 @@ Opt into the multi-provider AI assistant (including keyless local Ollama), exter
 - **4 New Web Search MCP Tools**: AI clients can query saved web search results (`get_latest_web_search`), search historical web findings (`search_web_history`), check web search status (`get_web_search_status`), and run on-demand live searches (`live_web_search`)
 - **DeepSeek Fetch for Article Reading**: `read_article` now supports DeepSeek Fetch to retrieve clean Markdown bodies directly from search results or news URLs
 - **Config Resource & Remote Sync**: Added the `config://search-queries` MCP resource and extended remote storage sync to cover `search/{date}.db`
-
-
-<details>
-<summary>👉 Click to expand: <strong>Historical Updates</strong></summary>
 
 ### 2026/10/13 - v6.11.0
 
@@ -1009,7 +1011,7 @@ In Guided mode, try changing one news source or keyword and copy the correspondi
 
 Pro mode lets you edit all seven files side by side, including the main settings, timeline, keyword rules, search topics and three AI text files. Select a field or text section in the source to locate its form control. Edits in the form update the source.
 
-Switch between Chinese and English and use English configuration templates to set application options, keywords, and schedules in your preferred language.
+The interface supports Simplified Chinese, Traditional Chinese, English, German, Japanese, Korean, Russian and Turkish. Configuration templates are available in Chinese and English.
 
 👉 **Try it online**: [https://sansan0.github.io/TrendRadar/](https://sansan0.github.io/TrendRadar/)
 
@@ -1177,7 +1179,7 @@ Provide complete trending display for specified platforms, unaffected by keyword
 
 ### **AI Smart Analysis (v3.0.0 New)**
 
-AI conversational analysis system based on MCP (Model Context Protocol), enabling deep data mining with natural language.
+Use an MCP client to query news and analyze trends. If your data lives on another computer or a VPS, connect via [HTTPS with a Bearer token](#https-reverse-proxy) or an [SSH tunnel](#ssh-tunnel) without exposing port 3333 to the public internet.
 
 > **💡 Usage Tip**: AI features require local news data support
 > - Project includes test data for immediate feature experience
@@ -3059,7 +3061,7 @@ docker run -d --name trendradar-mcp `
 
 > ⚠️ **Note**: Ensure `config/` and `output/` folders exist in current directory with config files and news data before running.
 
-**Remote MCP access and authentication**
+**Remote MCP access and authentication (mcp-v5.0.0 and later)**
 
 Compose publishes container port `3333` on `127.0.0.1:3333` by default. `MCP_PORT` changes only the host port. When Nginx runs on the host, keep `MCP_HOST=127.0.0.1` and expose only HTTPS.
 
@@ -3075,41 +3077,7 @@ curl -i --max-time 5 http://127.0.0.1:3333/mcp
 docker logs -f trendradar-mcp
 ```
 
-<details>
-<summary>Connect to a VPS over HTTPS or an SSH tunnel</summary>
-
-**1. Enable authentication on the server.** Use an image and Compose file that support `MCP_HTTP_TOKEN`. Generate a token with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. If using `docker/.env`, replace the entire placeholder with the generated value.
-
-```dotenv
-MCP_HOST=127.0.0.1
-MCP_PORT=3333
-MCP_HTTP_TOKEN=<your-random-token>
-```
-
-Recreate the container and run the check above. Verify that an unauthenticated request returns `401` and `WWW-Authenticate: Bearer` before exposing the service. Older images may ignore the variable.
-
-**2. Forward requests through Nginx on the same host.** Add this location to an HTTPS `server` block with a valid certificate. Match the upstream port to `MCP_PORT`. Run `nginx -t` and reload Nginx after the check passes.
-
-```nginx
-location = /mcp {
-    proxy_pass http://127.0.0.1:3333;
-    proxy_http_version 1.1;
-    proxy_set_header Connection "";
-    proxy_set_header Authorization $http_authorization;
-    proxy_buffering off;
-    proxy_read_timeout 3600s;
-}
-```
-
-**3. Connect the client.** Choose Streamable HTTP and replace the domain in `https://mcp.example.com/mcp` with yours. Send `Authorization: Bearer <token>` on every request. In a dedicated Bearer Token field, enter only the token. List the tools and try a read-only query.
-
-**SSH alternative for personal use.** If your client can only accept a URL and you trust the local users on both machines, skip the HTTPS setup. Keep MCP on the VPS loopback address with no HTTP token or public proxy. Replace the SSH username and host, run the command below on the client machine and keep SSH connected. Use `http://127.0.0.1:13333/mcp` in your client.
-
-```bash
-ssh -N -L 127.0.0.1:13333:127.0.0.1:3333 user@your-vps
-```
-
-</details>
+To connect to MCP on a VPS, follow the steps for an [HTTPS reverse proxy](#https-reverse-proxy) or an [SSH tunnel](#ssh-tunnel).
 
 **Configure in AI Clients**:
 
@@ -3925,6 +3893,50 @@ The startup scripts and `uv run trendradar-mcp --transport http` listen on `http
 
 </details>
 
+### MCP Remote Access
+
+#### HTTPS Reverse Proxy
+
+**1. Enable authentication on the server.** Use TrendRadar MCP 5.0.0 or later. Generate a token with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Keep it out of source control.
+
+If you run from source, set `MCP_HTTP_TOKEN` in the project root’s `.env` and restart the HTTP service. For Docker Compose, update the image and Compose file, then replace the entire placeholder below in `docker/.env` with the generated token.
+
+```dotenv
+MCP_HOST=127.0.0.1
+MCP_PORT=3333
+MCP_HTTP_TOKEN=<your-random-token>
+```
+
+For Docker Compose, run `docker compose up -d --force-recreate trendradar-mcp` from the `docker` directory. For either setup, test the service on the server without a token. Replace `3333` if you changed the port.
+
+```bash
+curl -i --max-time 5 http://127.0.0.1:3333/mcp
+```
+
+Verify that an unauthenticated request returns `401` and `WWW-Authenticate: Bearer` before exposing the service. Older images may ignore the variable.
+
+**2. Forward requests through Nginx on the same host.** Add this location to an HTTPS `server` block with a valid certificate. Match the upstream port to `MCP_PORT`. Run `nginx -t` and reload Nginx after the check passes.
+
+```nginx
+location = /mcp {
+    proxy_pass http://127.0.0.1:3333;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Authorization $http_authorization;
+    proxy_buffering off;
+    proxy_read_timeout 3600s;
+}
+```
+
+**3. Connect the client.** Choose Streamable HTTP and replace the domain in `https://mcp.example.com/mcp` with yours. Send `Authorization: Bearer <token>` on every request. In a dedicated Bearer Token field, enter only the token. List the tools and try a read-only query.
+
+#### SSH Tunnel
+
+If your client can only accept a URL and you trust the local users on both machines, skip the HTTPS setup. Keep MCP on the VPS loopback address with no HTTP token or public proxy. Replace the SSH username and host, run the command below on the client machine and keep SSH connected. Use `http://127.0.0.1:13333/mcp` in your client.
+
+```bash
+ssh -N -L 127.0.0.1:13333:127.0.0.1:3333 user@your-vps
+```
 
 ### Common Questions
 

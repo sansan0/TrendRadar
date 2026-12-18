@@ -12,6 +12,7 @@ from typing import Dict, List, Optional, Tuple
 from trendradar import __version__
 from trendradar.context import AppContext
 from trendradar.core import load_config, parse_multi_account_config, validate_paired_configs
+from trendradar.core.loader import load_default_config_path
 
 
 def _record_result(results: List[Tuple[str, str, str]], status: str, item: str, detail: str) -> None:
@@ -76,7 +77,7 @@ def run_doctor(config_path: Optional[str] = None) -> bool:
 
     # 2) 关键文件检查
     if config_path is None:
-        config_path = os.environ.get("CONFIG_PATH", "config/config.yaml")
+        config_path = load_default_config_path()
 
     required_files = [
         (config_path, "主配置文件"),

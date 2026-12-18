@@ -7,23 +7,20 @@ from contextlib import redirect_stdout
 from types import SimpleNamespace
 from unittest.mock import patch
 
-# LiteLLM may otherwise fetch its model cost map while being imported.
-with patch.dict(os.environ, {"LITELLM_LOCAL_MODEL_COST_MAP": "True"}):
-    from trendradar.ai.client import AIClient
+from trendradar.ai.client import AIClient
 
 
 class AIExtraParamsTests(unittest.TestCase):
     def setUp(self):
-        env_patch = patch.dict(os.environ, {"AI_API_KEY": ""})
+        # Patching completion imports LiteLLM. Keep its cost map lookup offline.
+        env_patch = patch.dict(os.environ, {"AI_API_KEY": "", "LITELLM_LOCAL_MODEL_COST_MAP": "True"})
         env_patch.start()
         self.addCleanup(env_patch.stop)
 
         response = SimpleNamespace(
             choices=[SimpleNamespace(message=SimpleNamespace(content="mocked reply"))]
         )
-        completion_patch = patch(
-            "trendradar.ai.client.completion", return_value=response
-        )
+        completion_patch = patch("litellm.completion", return_value=response)
         self.completion = completion_patch.start()
         self.addCleanup(completion_patch.stop)
 
@@ -123,6 +120,31 @@ class AIExtraParamsTests(unittest.TestCase):
         self.assertEqual(
             self.chat_params(**call_options), {**self.expected, **call_options}
         )
+
+    def test_temperature_follows_model_capabilities_in_both_directions(self):
+        flash = "deepseek/deepseek-flash"
+        gemini = "gemini/gemini-3.5-flash-lite"
+        backups = [gemini, "deepseek/deepseek-v4-pro"]
+        actual = self.chat_params({"MODEL": flash, "FALLBACK_MODELS": backups})
+        self.assertEqual(actual["temperature"], 0.6)
+        self.assertEqual(actual["fallbacks"], [
+            {"model": gemini, "temperature": None}, "deepseek/deepseek-v4-pro",
+        ])
+        self.assertEqual(backups[0], gemini)
+
+        actual = self.chat_params({"MODEL": gemini, "FALLBACK_MODELS": [flash]}, temperature=0)
+        self.assertNotIn("temperature", actual)
+        self.assertEqual(actual["fallbacks"], [{"model": flash, "temperature": 0}])
+
+    def test_explicit_model_and_fallback_overrides_are_preserved(self):
+        backups = [{"model": "gemini/gemini-3.5-flash-lite", "temperature": None}]
+        actual = self.chat_params({
+            "MODEL": "deepseek/deepseek-v4-flash", "FALLBACK_MODELS": backups,
+            "MAX_TOKENS": 0,
+        })
+        self.assertEqual(actual["model"], "deepseek/deepseek-v4-flash")
+        self.assertEqual(actual["fallbacks"], backups)
+        self.assertNotIn("max_tokens", actual)
 
     def test_extra_params_can_supply_optional_parameters_not_yet_assembled(self):
         # Empty optional settings do not occupy keys in the request. Keep the

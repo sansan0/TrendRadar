@@ -48,6 +48,7 @@ import { AI_PROVIDER_PRESETS, type AiProviderPreset } from '@/lib/presets'
 import type { Lang } from '@/lib/types'
 import type { RegionKey } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { needsOpenAiPrefixHint } from '@/lib/validator'
 import { getInObject } from '@/lib/yaml-doc'
 import { useEditor } from '@/store/editor-store'
 
@@ -110,7 +111,7 @@ export function AiSection() {
       : 0
 
   /* ---------- Read config values ---------- */
-  const aiModel = String(getInObject<string>(configData, ['ai', 'model'], 'deepseek/deepseek-v4-flash') ?? '')
+  const aiModel = String(getInObject<string>(configData, ['ai', 'model'], 'deepseek/deepseek-flash') ?? '')
   const aiApiKey = String(getInObject<string>(configData, ['ai', 'api_key'], '') ?? '')
   const aiApiBase = String(getInObject<string>(configData, ['ai', 'api_base'], '') ?? '')
   const aiTimeout = Number(getInObject<number>(configData, ['ai', 'timeout'], 120))
@@ -203,12 +204,7 @@ export function AiSection() {
   /* ---------- Derived checks ---------- */
   const trimmedModel = aiModel.trim()
   const trimmedBase = aiApiBase.trim()
-  const needsOpenAiPrefixHint =
-    trimmedBase.length > 0 &&
-    trimmedModel.length > 0 &&
-    !trimmedModel.startsWith('openai/') &&
-    !trimmedModel.startsWith('ollama/') &&
-    !trimmedModel.startsWith('azure/')
+  const showOpenAiPrefixHint = needsOpenAiPrefixHint(trimmedModel, trimmedBase)
 
   const modelMissingSlash = trimmedModel.length > 0 && !trimmedModel.includes('/')
 
@@ -660,8 +656,8 @@ export function AiSection() {
           <SettingRow
             label={t('模型标识 (model)', 'Model Identifier (model)')}
             description={t(
-              '采用「提供商/模型名」格式，如 deepseek/deepseek-v4-flash。',
-              'Use "provider/model" format, e.g. deepseek/deepseek-v4-flash.',
+              '采用「提供商/模型名」格式，如 deepseek/deepseek-flash。',
+              'Use "provider/model" format, e.g. deepseek/deepseek-flash.',
             )}
             tooltip={t(
               'TrendRadar 通过 LiteLLM 统一路由大模型，斜杠前的提供商前缀决定调用协议（官方直连如 deepseek/、openai/、gemini/；第三方中转站需用 openai/ 前缀）。',
@@ -674,7 +670,7 @@ export function AiSection() {
                 <Input
                   value={aiModel}
                   onChange={(e) => setConfigValue(['ai', 'model'], e.target.value)}
-                  placeholder="deepseek/deepseek-v4-flash"
+                  placeholder="deepseek/deepseek-flash"
                   className={cn(
                     'font-mono text-sm flex-1',
                     modelMissingSlash && 'border-amber-500/70 focus:border-amber-500',
@@ -682,7 +678,7 @@ export function AiSection() {
                   spellCheck={false}
                 />
 
-                {needsOpenAiPrefixHint && (
+                {showOpenAiPrefixHint && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -911,8 +907,8 @@ export function AiSection() {
             <SettingRow
               label={t('备用回退模型 (fallback_models)', 'Fallback Models (fallback_models)')}
               description={t(
-                '主模型失败时按顺序降级尝试，格式同 model。',
-                'Tried in order if the primary model fails (provider/model format).',
+                '按顺序尝试备用模型。共用网关时使用相同前缀，切换提供商时需单独配置凭据。',
+                'Fallbacks run in order. Use the same prefix for one gateway. Other providers need separate credentials.',
               )}
               vertical
             >

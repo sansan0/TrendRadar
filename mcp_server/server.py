@@ -2,11 +2,13 @@
 
 import asyncio
 import json
+import logging
 from pathlib import Path
 from typing import List, Optional, Dict, Union
 
 from dotenv import load_dotenv
 from fastmcp import FastMCP, __version__ as fastmcp_version
+from fastmcp.server.middleware import Middleware, MiddlewareContext
 
 from . import __version__ as mcp_version
 from .http_auth import http_auth_middleware
@@ -23,7 +25,38 @@ from .utils.date_parser import DateParser
 from .utils.errors import MCPError
 
 
+logger = logging.getLogger(__name__)
+
+
+class IgnoreExtraArgumentsMiddleware(Middleware):
+    """忽略 MCP 客户端（如 n8n AI Agent）注入的未声明工具参数。"""
+
+    async def on_call_tool(self, context: MiddlewareContext, call_next):
+        arguments = context.message.arguments
+        if isinstance(arguments, dict) and arguments and context.fastmcp_context is not None:
+            tool = await context.fastmcp_context.fastmcp.get_tool(context.message.name)
+            if tool is None:
+                return await call_next(context)
+
+            params_schema = tool.parameters if isinstance(tool.parameters, dict) else None
+            if params_schema is not None and isinstance(params_schema.get("properties"), dict):
+                allowed = set(params_schema["properties"].keys())
+                extra_keys = [k for k in arguments if k not in allowed]
+                if extra_keys:
+                    logger.debug(
+                        "Ignoring extra arguments for tool '%s': %s",
+                        context.message.name,
+                        extra_keys,
+                    )
+                    filtered = {k: v for k, v in arguments.items() if k in allowed}
+                    context = context.copy(
+                        message=context.message.model_copy(update={"arguments": filtered})
+                    )
+        return await call_next(context)
+
+
 mcp = FastMCP('trendradar-news', version=mcp_version)
+mcp.add_middleware(IgnoreExtraArgumentsMiddleware())
 
 # 全局工具实例（在第一次请求时初始化）
 _tools_instances = {}

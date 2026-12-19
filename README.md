@@ -3574,6 +3574,16 @@ ai_translation:
 
 **第 2 步：在 `config/search_queries.txt` 里写你想搜的主题**
 
+如需定时跟踪职位，开启 `web_search.enabled`，使用 `query_mode: direct`，单独添加一个主题。每行用竖线分隔关键词和地点：
+
+```text
+[工程师职位]
+@provider:tensorust_jobs
+software engineer | United States
+```
+
+只有选择 `tensorust_jobs` 的主题才会把公开关键词和地点发送给 [Tensorust](https://tools.tensorust.com/research-api/openapi.json)，这些主题无需 API Key。每条查询免费返回最多 10 条 LinkedIn 公开职位，摘要包含可见的公司、地点和薪资。建议每次查询至少间隔 15 分钟。缓存可能重复，职位不再出现也不代表已停止招聘。TrendRadar 仍会按时间筛选和按链接去重。达到样本上限时，日志会显示含搜索词的报告链接，网页可选付费比较，程序不会自动购买。
+
 打开 `config/search_queries.txt`（也可以直接用可视化配置编辑器在线编辑），**空一行就代表开启一个新的搜索主题**：
 
 ```txt

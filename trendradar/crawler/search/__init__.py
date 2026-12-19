@@ -14,6 +14,7 @@ from trendradar.crawler.search.base import (
 from trendradar.crawler.search.fetcher import WebSearchFetcher
 from trendradar.crawler.search.providers import (
     DeepSeekSearchProvider,
+    TensorustJobsProvider,
     create_provider,
     create_search_provider_from_config,
     list_providers,
@@ -34,6 +35,7 @@ __all__ = [
     "BaseSearchProvider",
     # 引擎插件与注册中心
     "DeepSeekSearchProvider",
+    "TensorustJobsProvider",
     "register_provider",
     "list_providers",
     "create_provider",

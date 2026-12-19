@@ -265,8 +265,6 @@ def _check_web_search(results: List[Tuple[str, str, str]], config: Dict) -> None
 
     provider = str(ws_cfg.get("PROVIDER", "deepseek") or "deepseek").strip().lower()
     providers = ws_cfg.get("PROVIDERS", {}) or {}
-    provider_cfg = providers.get(provider, {}) or {}
-    api_key = str(provider_cfg.get("api_key", "") or "").strip()
 
     min_score = ws_cfg.get("MIN_SCORE", 0.5)
     min_authority = ws_cfg.get("MIN_AUTHORITY", -1)
@@ -281,6 +279,7 @@ def _check_web_search(results: List[Tuple[str, str, str]], config: Dict) -> None
     default_file = configured_file or os.environ.get("SEARCH_QUERIES_PATH", "").strip() or "config/search_queries.txt"
 
     topic_count: Optional[int] = None
+    active_providers = {provider}
     resolved_path = default_file
     file_error: Optional[str] = None
     used_parser = False
@@ -305,6 +304,8 @@ def _check_web_search(results: List[Tuple[str, str, str]], config: Dict) -> None
             else:
                 topics = parsed
             topic_count = len(topics) if topics is not None else 0
+            if topics:
+                active_providers = {getattr(topic, "provider", None) or provider for topic in topics}
 
             resolve_fn = getattr(qp, "resolve_queries_file", None) or getattr(qp, "resolve_search_queries_path", None)
             if callable(resolve_fn):
@@ -354,13 +355,15 @@ def _check_web_search(results: List[Tuple[str, str, str]], config: Dict) -> None
             f"文件 {resolved_path} 中尚未配置有效的搜索主题（请至少填写 1 个要搜索的主题）",
         )
 
-    if not api_key:
+    for name in sorted(active_providers - {"tensorust_jobs"}):
+        if str((providers.get(name) or {}).get("api_key") or "").strip():
+            continue
         has_issue = True
         _record_result(
             results,
             "fail",
             "联网搜索密钥",
-            f"搜索引擎 {provider} 未配置 API Key（可在 .env 中配置 WEB_SEARCH_API_KEY，使用 DeepSeek 时也会自动复用 AI_API_KEY）",
+            f"搜索引擎 {name} 未配置 API Key（可在 .env 中配置 WEB_SEARCH_API_KEY，使用 DeepSeek 时也会自动复用 AI_API_KEY）",
         )
 
     if not has_issue:
@@ -368,7 +371,7 @@ def _check_web_search(results: List[Tuple[str, str, str]], config: Dict) -> None
             results,
             "pass",
             "联网搜索",
-            f"搜索引擎: {provider}，已配置 {topic_count} 个搜索主题（{resolved_path}），质量门槛: {threshold_desc}",
+            f"搜索引擎: {', '.join(sorted(active_providers))}，已配置 {topic_count} 个搜索主题（{resolved_path}），质量门槛: {threshold_desc}",
         )
 
 

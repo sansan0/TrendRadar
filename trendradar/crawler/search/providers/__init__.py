@@ -10,9 +10,11 @@ from typing import Any, Dict, List, Optional, Type
 
 from trendradar.crawler.search.base import BaseSearchProvider, SearchProviderError
 from trendradar.crawler.search.providers.deepseek import DeepSeekSearchProvider
+from trendradar.crawler.search.providers.tensorust import TensorustJobsProvider
 
 _PROVIDER_REGISTRY: Dict[str, Type[BaseSearchProvider]] = {
     "deepseek": DeepSeekSearchProvider,
+    "tensorust_jobs": TensorustJobsProvider,
 }
 
 
@@ -123,6 +125,7 @@ def create_search_provider_from_config(
 
 __all__ = [
     "DeepSeekSearchProvider",
+    "TensorustJobsProvider",
     "register_provider",
     "list_providers",
     "create_provider",

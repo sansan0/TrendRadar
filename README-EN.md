@@ -3570,6 +3570,16 @@ Uses the **DeepSeek native Web Search API** by default (extensible to additional
 
 **Step 2: Add topics to `config/search_queries.txt`**
 
+For scheduled job alerts, enable `web_search.enabled`, use `query_mode: direct` and add a dedicated topic. Each line is a job search followed by a vertical bar and a location.
+
+```text
+[Engineering roles]
+@provider:tensorust_jobs
+software engineer | United States
+```
+
+Only topics using `tensorust_jobs` send their public keywords and location to [Tensorust](https://tools.tensorust.com/research-api/openapi.json). These topics need no API key. The free sample contains up to ten public LinkedIn jobs per query, with employer, location and salary when shown. Allow at least 15 minutes between runs. Cached results can repeat, and a missing job does not mean a vacancy closed. TrendRadar applies the usual freshness filters and URL deduplication. At the sample limit, the log includes a review link containing the search terms. The linked site offers optional paid comparisons. No purchase is made by TrendRadar.
+
 Leave a blank line between topics (also editable in the visual config editor):
 
 ```txt

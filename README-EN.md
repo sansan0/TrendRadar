@@ -9,12 +9,13 @@ Deploy in <strong>30 seconds</strong> — Say goodbye to endless scrolling, only
 <a href="https://trendradar.sandev.cc/en/" title="TrendRadar Official Website"><strong>🌐 Official Website</strong></a> · <a href="https://trendradar.sandev.cc/en/docs/quick-start/" title="TrendRadar Docs"><strong>📖 Documentation</strong></a> · <a href="https://trendradar.sandev.cc/en/docs/self-hosted-sources/" title="Self-hosted news sources with AI"><strong>AI Self-Hosted Sources</strong></a>
 
 <a href="https://trendshift.io/repositories/14726?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-14726" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14726/monthly" alt="sansan0%2FTrendRadar | Trendshift" width="250" height="55"/></a>
+<a href="https://www.star-history.com/?type=date&repos=sansan0%2Ftrendradar" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sansan0/trendradar&theme=dark" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=sansan0/trendradar" width="196" height="55" /></picture></a>
 
 [![GitHub Stars](https://img.shields.io/github/stars/sansan0/TrendRadar?style=flat-square&logo=github&color=yellow)](https://github.com/sansan0/TrendRadar/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/sansan0/TrendRadar?style=flat-square&logo=github&color=blue)](https://github.com/sansan0/TrendRadar/network/members)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v6.12.0-blue.svg)](https://github.com/sansan0/TrendRadar)
-[![MCP](https://img.shields.io/badge/MCP-v4.2.0-green.svg)](https://github.com/sansan0/TrendRadar)
+[![Version](https://img.shields.io/badge/version-v6.13.0-blue.svg)](https://github.com/sansan0/TrendRadar)
+[![MCP](https://img.shields.io/badge/MCP-v5.0.0-green.svg)](https://github.com/sansan0/TrendRadar)
 [![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar?style=flat-square&logo=docker&logoColor=white&label=TrendRadar%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar)
 [![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar-mcp?style=flat-square&logo=docker&logoColor=white&label=MCP%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar-mcp)
 [![RSS](https://img.shields.io/badge/RSS-Feed_Support-orange.svg?style=flat-square&logo=rss&logoColor=white)](#rss-feed-support-v450-new)
@@ -143,12 +144,6 @@ After communication, the author indicated no concerns about server pressure, but
 
 ## 🪄 Sponsors
 
-> **[DeepSider API](https://www.deepsiderapi.com/?utm_source=trendradar)** provides unified access to leading AI models, including GPT, Claude, Gemini, and DeepSeek, through a single API key. It uses official channels from major providers, with no account pools or reverse-engineered APIs. Pay-as-you-go billing and real-time usage monitoring make it easy to add AI to your automated workflows.
-
-<a href="https://www.deepsiderapi.com/?utm_source=trendradar"><img src="_image/banner-deepsider.webp" alt="DeepSider API: one API key connects leading AI models worldwide; official channels from major providers, with no account pools or reverse-engineered APIs" width="100%"></a>
-
-<br>
-
 <p align="center">
 <a href="https://trendradar.sandev.cc/en/sponsors/">Interested in sponsoring? View sponsorship and partnership details</a>
 </p>
@@ -184,25 +179,13 @@ This contributes to the sustainable maintenance of the project and the growth of
 
 <a name="-support-project"></a>
 
-### 🧩 Another tool by the author: SanFrame
+### 🧩 SanFrame by the creator of TrendRadar
 
-<table role="presentation">
-<tr>
-<td width="96" align="center">
-<a href="https://ocr.sandev.cc/en/"><img src="_image/sanframe-icon.webp" alt="SanFrame" width="72" height="72"></a>
-</td>
-<td align="left">
-<strong>A workspace for your clipboard and collected material</strong><br>
-Keep everyday screenshots, copied text, and file references locally on your computer with automatic source-app tags, mixed-type groups across images, text, and files, notes, highlighted search snippets, and related records. Includes frozen/scrolling capture with annotation, offline OCR, batch PDF recognition, and optional models for tables and formulas.
-<br><br>
-Mirror selected records and images one-way to a Markdown folder for tools like Obsidian. Use the built-in AI assistant or external MCP clients to search material and organize mixed-type groups, tags, and pins—while you control access scope, permissions, and local privacy (block private records or share redacted text only).
-<br><br>
-Pair Windows and macOS computers once to reconnect automatically on your local network with rule-based selective sync, and exchange text, images, and files with the SanFrame Transfer Android app. All features are free to use, with no account required.
-<br><br>
-<a href="https://ocr.sandev.cc/en/"><strong>Explore SanFrame →</strong></a>
-</td>
-</tr>
-</table>
+<a href="https://ocr.sandev.cc/en/"><img src="_image/banner-sanframe.webp" alt="Visit SanFrame, a workspace for your clipboard and files" width="100%"></a>
+
+**Drag items together to group them.** Collect screenshots, copied text and files on your computer, then drop them into notes, boards or plans. Revisit linked images anytime and archive items in one click. AI assistance and device transfers are optional.
+
+**[Explore and download SanFrame →](https://ocr.sandev.cc/en/)** · Windows / macOS · All features free · No account required · [Zero telemetry](https://ocr.sandev.cc/en/privacy/)
 
 <br>
 
@@ -211,6 +194,24 @@ Pair Windows and macOS computers once to reconnect automatically on your local n
 >**📌 Check Latest Updates**: **[Original Repository Changelog](https://github.com/sansan0/TrendRadar?tab=readme-ov-file#-changelog)**:
 - **Tip**: Check [Changelog] to understand specific [Features]
 
+
+### 2026/12/18 - v6.13.0
+
+- **The visual editor** now supports eight interface languages. Guided mode walks you through sources and filters. Pro mode lets you edit seven files with source and form views side by side. Preview reports, review changes or restore earlier settings before exporting.
+- **DeepSeek Flash** now defaults to `deepseek/deepseek-flash`. Existing configurations using `deepseek/deepseek-v4-flash` still work without changes.
+- **AI analysis** now uses LiteLLM 1.114.1 and handles temperature settings separately for the primary and fallback models. This release also fixes a Windows tokenizer checksum failure caused by line endings.
+- **Local configuration** now loads the project’s `.env` at startup and during `--doctor`. Existing environment variables take precedence. News queries no longer wait for the model library to load.
+
+### 2026/12/18 - mcp-v5.0.0
+
+> **Breaking change for remote HTTP clients.** The default HTTP bind address changed from `0.0.0.0` to `127.0.0.1` for the command line and both startup scripts (`start-http.bat` and `start-http.sh`). If you relied on the old default to connect from another machine, switch to an [HTTPS reverse proxy](#https-reverse-proxy) or an [SSH tunnel](#ssh-tunnel). Local and stdio clients need no changes.
+
+- **Remote authentication** is optional. Set `MCP_HTTP_TOKEN` to require a Bearer token on every request. An empty value disables authentication. Before exposing the HTTPS proxy, verify that a request without a token returns `401`.
+- **Docker Compose** now applies `MCP_PORT` only to the host. The container still listens on `3333`. Update both the Compose file and the MCP image to use token authentication.
+- **Client connections** now respect the command-line options passed to `trendradar-mcp`. The handshake reports the TrendRadar MCP version. The startup log lists FastMCP 4.2.10 separately.
+
+<details>
+<summary>👉 Click to expand: <strong>Historical Updates</strong></summary>
 
 ### 2026/11/21 - v6.12.0
 
@@ -225,10 +226,6 @@ Pair Windows and macOS computers once to reconnect automatically on your local n
 - **4 New Web Search MCP Tools**: AI clients can query saved web search results (`get_latest_web_search`), search historical web findings (`search_web_history`), check web search status (`get_web_search_status`), and run on-demand live searches (`live_web_search`)
 - **DeepSeek Fetch for Article Reading**: `read_article` now supports DeepSeek Fetch to retrieve clean Markdown bodies directly from search results or news URLs
 - **Config Resource & Remote Sync**: Added the `config://search-queries` MCP resource and extended remote storage sync to cover `search/{date}.db`
-
-
-<details>
-<summary>👉 Click to expand: <strong>Historical Updates</strong></summary>
 
 ### 2026/10/13 - v6.11.0
 
@@ -1010,9 +1007,11 @@ As TrendRadar's **third data source** alongside hotlists and RSS feeds, Web Sear
 
 ### **Visual Configuration Editor**
 
-A web-based graphical configuration interface — no need to manually edit YAML files. Complete edits and exports for `config.yaml`, `frequency_words.txt`, `search_queries.txt` (web search topics), and `timeline.yaml` through simple forms.
+In Guided mode, try changing one news source or keyword and copy the corresponding file into your project. Return to the same browser to resume that step. Open **Changes & restore** to compare your edits with the bundled defaults.
 
-Switch between Chinese and English and use English configuration templates to set application options, keywords, and schedules in your preferred language.
+Pro mode lets you edit all seven files side by side, including the main settings, timeline, keyword rules, search topics and three AI text files. Select a field or text section in the source to locate its form control. Edits in the form update the source.
+
+The interface supports Simplified Chinese, Traditional Chinese, English, German, Japanese, Korean, Russian and Turkish. Configuration templates are available in Chinese and English.
 
 👉 **Try it online**: [https://sansan0.github.io/TrendRadar/](https://sansan0.github.io/TrendRadar/)
 
@@ -1160,7 +1159,7 @@ Open the generated HTML report in a browser for a calm minimalist layout and ric
 Use AI models to deeply analyze push content, automatically generate trending insights report
 
 - **Smart Analysis**: Automatically analyze trending topics, keyword popularity, cross-platform correlation, potential impact
-- **Multi Provider**: Built on LiteLLM unified interface, supports 100+ AI providers (DeepSeek, OpenAI, Gemini, Anthropic, local Ollama, etc.), with automatic fallback model switching
+- **Multiple providers** via LiteLLM, including DeepSeek, OpenAI, Gemini and local Ollama. Backup models are tried in order.
 - **Independent Analysis Mode**: AI analysis scope can differ from push content — push only new items (less noise), while AI analyzes the full day's news (complete trend picture)
 - **Flexible Push**: Choose original content only, AI analysis only, or both
 - **Custom Prompts**: Customize analysis perspective via `config/ai_analysis_prompt.txt`
@@ -1180,7 +1179,7 @@ Provide complete trending display for specified platforms, unaffected by keyword
 
 ### **AI Smart Analysis (v3.0.0 New)**
 
-AI conversational analysis system based on MCP (Model Context Protocol), enabling deep data mining with natural language.
+Use an MCP client to query news and analyze trends. If your data lives on another computer or a VPS, connect via [HTTPS with a Bearer token](#https-reverse-proxy) or an [SSH tunnel](#ssh-tunnel) without exposing port 3333 to the public internet.
 
 > **💡 Usage Tip**: AI features require local news data support
 > - Project includes test data for immediate feature experience
@@ -2064,10 +2063,7 @@ Templates support two placeholders:
 
    This is a core feature of v5.0.0, letting AI summarize and analyze news for you. Highly recommended.
 
-   **Configuration Method:**
-   Add the following to GitHub Secrets (or `.env` / `config.yaml`):
-   - `AI_API_KEY`: Your API Key (Supports DeepSeek, OpenAI, etc.)
-   - `AI_PROVIDER`: Provider name (e.g., `deepseek`, `openai`)
+   Set `AI_API_KEY` in GitHub Secrets. For direct DeepSeek access, keep the default `ai.model` value of `deepseek/deepseek-flash` in `config/config.yaml`. To override it, set `AI_MODEL` to `provider/model`.
 
    That's it! No complex deployment needed. You'll see the smart analysis report in the next push.
 
@@ -2783,7 +2779,8 @@ current directory/
    | `FEISHU_WEBHOOK_URL` | `notification.channels.feishu.webhook_url` | `https://...` | Feishu Webhook (multi-account use `;` separator) |
    | `AI_ANALYSIS_ENABLED` | `ai_analysis.enabled` | `true` / `false` | Enable AI analysis (v5.0.0 new) |
    | `AI_API_KEY` | `ai.api_key` | `sk-xxx...` | AI API Key (shared by ai_analysis and ai_translation) |
-   | `AI_PROVIDER` | `ai.provider` | `deepseek` / `openai` / `gemini` | AI provider (v5.0.0 new) |
+   | `AI_MODEL` | `ai.model` | `deepseek/deepseek-flash` | Model identifier |
+   | `AI_API_BASE` | `ai.api_base` | `https://example.com/v1` | Custom API endpoint. Leave blank for direct DeepSeek access |
    | `S3_*` | `storage.remote.*` | - | Remote storage config (5 params) |
 
    **Config Priority**: Environment Variables > config.yaml
@@ -3064,15 +3061,23 @@ docker run -d --name trendradar-mcp `
 
 > ⚠️ **Note**: Ensure `config/` and `output/` folders exist in current directory with config files and news data before running.
 
+**Remote MCP access and authentication (mcp-v5.0.0 and later)**
+
+Compose publishes container port `3333` on `127.0.0.1:3333` by default. `MCP_PORT` changes only the host port. When Nginx runs on the host, keep `MCP_HOST=127.0.0.1` and expose only HTTPS.
+
+Set `MCP_HTTP_TOKEN` to a random secret in the Compose environment or the server's `docker/.env`, then run `docker compose up -d --force-recreate trendradar-mcp`. For standalone containers, pass `-e MCP_HTTP_TOKEN` to `docker run` to inherit it from the host. An empty value disables authentication. When enabled, clients must send `Authorization: Bearer <token>` with every request. Keep tokens out of URLs and source control. See the [Nginx and SSH tunnel examples](mcp_doc/MCP_USER_GUIDE.md#远程访问).
+
 **Verify Service**:
 
 ```bash
-# Check MCP service health
-curl http://127.0.0.1:3333/mcp
+# With authentication enabled, verify this returns 401 before exposing the HTTPS proxy
+curl -i --max-time 5 http://127.0.0.1:3333/mcp
 
 # View MCP service logs
 docker logs -f trendradar-mcp
 ```
+
+To connect to MCP on a VPS, follow the steps for an [HTTPS reverse proxy](#https-reverse-proxy) or an [SSH tunnel](#ssh-tunnel).
 
 **Configure in AI Clients**:
 
@@ -3083,7 +3088,7 @@ After MCP service starts, configure based on your client:
 - Type: `streamableHttp`
 - URL: `http://127.0.0.1:3333/mcp`
 
-**Claude Desktop / Cline** (JSON config):
+**Example JSON for clients that support `streamableHttp`**
 ```json
 {
   "mcpServers": {
@@ -3095,7 +3100,7 @@ After MCP service starts, configure based on your client:
 }
 ```
 
-> 💡 **Tip**: MCP service only listens on local port (127.0.0.1) for security. For remote access, configure reverse proxy and authentication yourself.
+> These local client examples assume authentication is disabled. If enabled, configure the Bearer token or a custom Authorization header in the client.
 
 </details>
 
@@ -3485,36 +3490,43 @@ After enabling this feature, AI acts as a professional analyst. When pushing a b
 
 #### How to enable AI Analysis?
 
-The simplest way is via environment variables (Recommended for GitHub Secrets or .env).
+Use GitHub Secrets for Actions, `docker/.env` for Docker Compose, or a project-root `.env` file when running from source. Existing process environment variables take precedence over local `.env` values. Other settings come from `config/config.yaml`.
 
-**Required Configurations**:
+**Common settings**
 
 | Variable Name | Value | Description |
 |--------------|-------|-------------|
 | `AI_ANALYSIS_ENABLED` | `true` | Enable switch |
 | `AI_API_KEY` | `sk-xxxxxx` | Your API Key |
-| `AI_MODEL` | `deepseek/deepseek-chat` | Model identifier (format: `provider/model`) |
+| `AI_MODEL` | `deepseek/deepseek-flash` | Optional override for `ai.model` |
 
 **Supported AI Providers** (Based on LiteLLM, supports 100+ providers):
 
 | Provider | AI_MODEL Value | Description |
 |----------|----------------|-------------|
-| **DeepSeek** (Recommended) | `deepseek/deepseek-chat` | Excellent cost-performance ratio for high-frequency analysis |
+| **DeepSeek** (Recommended) | `deepseek/deepseek-flash` | Leave `AI_API_BASE` blank for direct access. [DeepSeek still accepts the old name](https://api-docs.deepseek.com/) `deepseek-v4-flash` |
 | **OpenAI** | `openai/gpt-4o`<br>`openai/gpt-4o-mini` | GPT-4o series |
-| **Google Gemini** | `gemini/gemini-1.5-flash`<br>`gemini/gemini-1.5-pro` | Gemini series |
-| **Custom API** | Any format | Use with `AI_API_BASE` |
+| **Google Gemini** | `gemini/gemini-3.5-flash-lite` | TrendRadar omits temperature when LiteLLM reports it as unsupported |
+| **OpenAI-compatible gateway** | `openai/<gateway-model-id>` | Set `AI_API_BASE` to the gateway's base URL |
 
 > 💡 **New Feature**: Now based on [LiteLLM](https://github.com/BerriAI/litellm) unified interface, supporting 100+ AI providers with simpler configuration and better error handling.
 
-**Optional Configurations**:
+**Optional settings**
 
-| Variable Name | Default | Description |
+| Setting | Template default | Description |
 |--------------|---------|-------------|
 | `AI_API_BASE` | (auto) | Custom API endpoint (e.g., OneAPI, local models) |
-| `AI_TEMPERATURE` | `1.0` | Sampling temperature (0-2, higher = more random) |
-| `AI_MAX_TOKENS` | `5000` | Maximum tokens to generate |
-| `AI_TIMEOUT` | `120` | Request timeout (seconds) |
-| `AI_NUM_RETRIES` | `2` | Number of retries on failure |
+| `ai.temperature` | `1.0` | Sampling temperature |
+| `ai.max_tokens` | `5000` | Set to 0 to omit the token limit in calls to LiteLLM |
+| `ai.timeout` | `120` | Timeout in seconds. The process environment variable `AI_TIMEOUT` overrides it |
+| `ai.num_retries` | `1` | Number of retries on failure |
+| `ai.fallback_models` | `[]` | Backup models to try in order if the primary fails |
+
+Set the `ai.*` fields in the `ai` section of `config/config.yaml`. The bundled Compose and Actions files do not forward `AI_TIMEOUT`, so set `ai.timeout` directly for these deployments.
+
+**Choosing backup models**
+
+For a single OpenAI-compatible gateway, use the `openai/` prefix for every model. A different provider does not inherit the primary model's key, base URL or custom headers. Set its own credentials in the running process, such as `OPENAI_API_KEY` for OpenAI. Leave the list empty if you do not need fallback.
 
 #### Advanced: AI Translation
 
@@ -3843,7 +3855,7 @@ Any client supporting Model Context Protocol can connect to TrendRadar:
 
 #### HTTP Mode
 
-**Service Address**: `http://localhost:3333/mcp`
+The startup scripts and `uv run trendradar-mcp --transport http` listen on `http://127.0.0.1:3333/mcp` by default. To listen on all IPv4 interfaces, explicitly add `--host 0.0.0.0`. For remote access, configure `MCP_HTTP_TOKEN` and an [HTTPS reverse proxy](mcp_doc/MCP_USER_GUIDE.md#远程访问). The stdio transport is unaffected.
 
 **Basic Config Template**:
 ```json
@@ -3881,6 +3893,50 @@ Any client supporting Model Context Protocol can connect to TrendRadar:
 
 </details>
 
+### MCP Remote Access
+
+#### HTTPS Reverse Proxy
+
+**1. Enable authentication on the server.** Use TrendRadar MCP 5.0.0 or later. Generate a token with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Keep it out of source control.
+
+If you run from source, set `MCP_HTTP_TOKEN` in the project root’s `.env` and restart the HTTP service. For Docker Compose, update the image and Compose file, then replace the entire placeholder below in `docker/.env` with the generated token.
+
+```dotenv
+MCP_HOST=127.0.0.1
+MCP_PORT=3333
+MCP_HTTP_TOKEN=<your-random-token>
+```
+
+For Docker Compose, run `docker compose up -d --force-recreate trendradar-mcp` from the `docker` directory. For either setup, test the service on the server without a token. Replace `3333` if you changed the port.
+
+```bash
+curl -i --max-time 5 http://127.0.0.1:3333/mcp
+```
+
+Verify that an unauthenticated request returns `401` and `WWW-Authenticate: Bearer` before exposing the service. Older images may ignore the variable.
+
+**2. Forward requests through Nginx on the same host.** Add this location to an HTTPS `server` block with a valid certificate. Match the upstream port to `MCP_PORT`. Run `nginx -t` and reload Nginx after the check passes.
+
+```nginx
+location = /mcp {
+    proxy_pass http://127.0.0.1:3333;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Authorization $http_authorization;
+    proxy_buffering off;
+    proxy_read_timeout 3600s;
+}
+```
+
+**3. Connect the client.** Choose Streamable HTTP and replace the domain in `https://mcp.example.com/mcp` with yours. Send `Authorization: Bearer <token>` on every request. In a dedicated Bearer Token field, enter only the token. List the tools and try a read-only query.
+
+#### SSH Tunnel
+
+If your client can only accept a URL and you trust the local users on both machines, skip the HTTPS setup. Keep MCP on the VPS loopback address with no HTTP token or public proxy. Replace the SSH username and host, run the command below on the client machine and keep SSH connected. Use `http://127.0.0.1:13333/mcp` in your client.
+
+```bash
+ssh -N -L 127.0.0.1:13333:127.0.0.1:3333 user@your-vps
+```
 
 ### Common Questions
 
@@ -3992,7 +4048,13 @@ Any client supporting Model Context Protocol can connect to TrendRadar:
 
 ## Star History
 
-[![Star History Chart](https://star-history.dera.page/svg?repos=sansan0/TrendRadar)](https://star-history.dera.page/#sansan0/TrendRadar)
+<a href="https://www.star-history.com/?type=date&repos=sansan0%2Ftrendradar">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&legend=top-left" />
+ </picture>
+</a>
 
 <br>
 

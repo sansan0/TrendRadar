@@ -7,9 +7,62 @@ AI 客户端模块
 """
 
 import os
+import re
+import sys
+from functools import cache
+from importlib.metadata import distribution
+from tempfile import TemporaryDirectory
 from typing import Any, Dict, List
 
-from litellm import completion
+
+@cache
+def _windows_tokenizer_cache() -> TemporaryDirectory | None:
+    """修复 LiteLLM Windows wheel 中被转成 CRLF 的 tiktoken 词表。"""
+    source = distribution("litellm").locate_file("litellm/litellm_core_utils/tokenizers")
+    tables = {
+        path.name: path.read_bytes()
+        for path in source.glob("*")
+        if re.fullmatch(r"[0-9a-f]{40}", path.name)
+    }
+    if not any(b"\r\n" in data for data in tables.values()):
+        return None
+
+    # tiktoken 会校验内容哈希。保留上游校验，只在进程临时目录还原换行。
+    directory = TemporaryDirectory(prefix="trendradar-tiktoken-")
+    for name, data in tables.items():
+        with open(os.path.join(directory.name, name), "wb") as output:
+            output.write(data.replace(b"\r\n", b"\n"))
+    return directory
+
+
+def _adjust_temperature(params: dict) -> None:
+    """只省略 LiteLLM 明确标记为不支持的温度参数，保留其他透传配置。"""
+    from litellm import get_supported_openai_params
+
+    temperature = params["temperature"]
+    if temperature is None:
+        return
+
+    def supports_temperature(model: str) -> bool:
+        supported = get_supported_openai_params(model=model)
+        return supported is None or "temperature" in supported
+
+    primary_supports = supports_temperature(params["model"])
+    if not primary_supports:
+        del params["temperature"]
+
+    # LiteLLM 默认让备用模型继承主模型的温度。仅在能力不同时覆盖，避免改写原配置。
+    fallbacks = params.get("fallbacks")
+    if isinstance(fallbacks, list):
+        adjusted = []
+        for fallback in fallbacks:
+            item = {"model": fallback} if isinstance(fallback, str) else fallback
+            if isinstance(item, dict) and item.get("model") and "temperature" not in item:
+                supports = supports_temperature(item["model"])
+                if supports != primary_supports:
+                    fallback = {**item, "temperature": temperature if supports else None}
+            adjusted.append(fallback)
+        params["fallbacks"] = adjusted
 
 
 class AIClient:
@@ -32,7 +85,7 @@ class AIClient:
                 - EXTRA_PARAMS: 透传给 LiteLLM 的额外参数（可选），如
                   extra_headers、top_p、presence_penalty、stop 等
         """
-        self.model = config.get("MODEL", "deepseek/deepseek-chat")
+        self.model = config.get("MODEL", "deepseek/deepseek-flash")
         self.api_key = config.get("API_KEY") or os.environ.get("AI_API_KEY", "")
         self.api_base = config.get("API_BASE", "")
         self.temperature = config.get("TEMPERATURE", 1.0)
@@ -100,7 +153,14 @@ class AIClient:
             if key not in params:
                 params[key] = value
 
-        # 调用 LiteLLM
+        # 仅在调用模型时加载 LiteLLM，避免 MCP 握手和普通查询等待模型库初始化。
+        if sys.platform == "win32" and not os.getenv("CUSTOM_TIKTOKEN_CACHE_DIR"):
+            directory = _windows_tokenizer_cache()
+            if directory is not None:
+                os.environ["CUSTOM_TIKTOKEN_CACHE_DIR"] = directory.name
+        from litellm import completion
+
+        _adjust_temperature(params)
         response = completion(**params)
 
         # 提取响应内容
@@ -128,6 +188,6 @@ class AIClient:
 
         # 验证模型格式（应该包含 provider/model）
         if "/" not in self.model:
-            return False, f"模型格式错误: {self.model}，应为 'provider/model' 格式（如 'deepseek/deepseek-chat'）"
+            return False, f"模型格式错误: {self.model}，应为 'provider/model' 格式（如 'deepseek/deepseek-flash'）"
 
         return True, ""

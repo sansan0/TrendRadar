@@ -1,6 +1,7 @@
 """Exercise the real stdio transport without user configuration or network access."""
 
 import contextlib
+from importlib.metadata import version
 import io
 import json
 import os
@@ -16,6 +17,8 @@ from unittest.mock import patch
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
 KEYWORDS = "[WORD_GROUPS]\n人工智能\n机器学习\n"
+MCP_VERSION = (SOURCE_ROOT / "version_mcp").read_text(encoding="utf-8").strip()
+BANNER = f"TrendRadar MCP Server v{MCP_VERSION} (FastMCP {version('fastmcp')})"
 
 
 def stdio_roundtrip(source_root, keywords=KEYWORDS):
@@ -27,6 +30,11 @@ def stdio_roundtrip(source_root, keywords=KEYWORDS):
         (config_dir / "config.yaml").write_text("{}\n", encoding="utf-8")
         (config_dir / "frequency_words.txt").write_text(keywords, encoding="utf-8")
         (project_root / ".env").write_text("", encoding="utf-8")
+        # Startup and read-only config queries must not initialize the AI SDK.
+        (project_root / "litellm.py").write_text(
+            "raise AssertionError('Unexpected LiteLLM import during MCP startup or query')\n",
+            encoding="utf-8",
+        )
         # Allow asyncio's local socket pair, but prevent any external connection.
         (project_root / "sitecustomize.py").write_text(
             "import sys\n"
@@ -52,7 +60,7 @@ def stdio_roundtrip(source_root, keywords=KEYWORDS):
             PYTHONIOENCODING="utf-8",
             PYTHONNOUSERSITE="1",
             USERPROFILE=str(project_root),
-            LITELLM_LOCAL_MODEL_COST_MAP="True",
+            MCP_HTTP_TOKEN="invalid for http but ignored by stdio",
         )
         process = subprocess.Popen(
             [sys.executable, "-B", "-u", "-m", "mcp_server.server",
@@ -110,6 +118,8 @@ def stdio_roundtrip(source_root, keywords=KEYWORDS):
                 "clientInfo": {"name": "stdio-regression-test", "version": "1.0"},
             }})
             initialized = receive(1)
+            if initialized["serverInfo"]["version"] != MCP_VERSION:
+                raise AssertionError(f"Unexpected MCP version: {initialized['serverInfo']}")
             if "tools" not in initialized["capabilities"]:
                 raise AssertionError("Server did not advertise tools")
             send({"jsonrpc": "2.0", "method": "notifications/initialized"})
@@ -156,10 +166,10 @@ class MCPTransportTests(unittest.TestCase):
         self.assertEqual(config["config"]["total_groups"], 1)
         self.assertIn("人工智能", json.dumps(config, ensure_ascii=False))
         self.assertIn("机器学习", json.dumps(config, ensure_ascii=False))
-        self.assertNotIn("TrendRadar MCP Server - FastMCP 2.0", stdout)
-        self.assertIn("TrendRadar MCP Server - FastMCP 2.0", stderr)
+        self.assertNotIn(BANNER, stdout)
+        self.assertIn(BANNER, stderr)
 
-    def test_http_keeps_banner_and_original_run_arguments(self):
+    def test_http_defaults_to_loopback_without_auth(self):
         # Import while cwd contains no user .env (FastMCP reads it at import time).
         with tempfile.TemporaryDirectory(prefix="trendradar-mcp-http-") as directory:
             with (
@@ -176,14 +186,18 @@ class MCPTransportTests(unittest.TestCase):
             with (
                 contextlib.redirect_stdout(stdout),
                 contextlib.redirect_stderr(stderr),
+                patch.dict(os.environ, {"MCP_HTTP_TOKEN": ""}),
                 patch.object(server, "_get_tools") as get_tools,
                 patch.object(server.mcp, "run") as run,
             ):
-                server.run_server(directory, transport="http", host="127.0.0.1", port=8765)
+                server.run_server(directory, transport="http", port=8765)
                 self.assertIs(sys.stdout, stdout)
             get_tools.assert_called_once_with(directory)
-            run.assert_called_once_with(transport="http", host="127.0.0.1", port=8765, path="/mcp")
-            self.assertIn("TrendRadar MCP Server - FastMCP 2.0", stdout.getvalue())
+            run.assert_called_once_with(
+                transport="http", show_banner=False, host="127.0.0.1", port=8765,
+                path="/mcp", middleware=None,
+            )
+            self.assertIn(BANNER, stdout.getvalue())
             self.assertEqual(stderr.getvalue(), "")
 
 

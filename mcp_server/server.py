@@ -1,16 +1,15 @@
-"""
-TrendRadar MCP Server - FastMCP 2.0 实现
-
-使用 FastMCP 2.0 提供生产级 MCP 工具服务器。
-支持 stdio 和 HTTP 两种传输模式。
-"""
+"""基于 FastMCP 的 TrendRadar 工具服务器，支持 stdio 和 HTTP。"""
 
 import asyncio
 import json
+from pathlib import Path
 from typing import List, Optional, Dict, Union
 
-from fastmcp import FastMCP
+from dotenv import load_dotenv
+from fastmcp import FastMCP, __version__ as fastmcp_version
 
+from . import __version__ as mcp_version
+from .http_auth import http_auth_middleware
 from .tools.data_query import DataQueryTools
 from .tools.analytics import AnalyticsTools
 from .tools.search_tools import SearchTools
@@ -24,8 +23,7 @@ from .utils.date_parser import DateParser
 from .utils.errors import MCPError
 
 
-# 创建 FastMCP 2.0 应用
-mcp = FastMCP('trendradar-news')
+mcp = FastMCP('trendradar-news', version=mcp_version)
 
 # 全局工具实例（在第一次请求时初始化）
 _tools_instances = {}
@@ -1295,10 +1293,13 @@ async def send_notification(
 
 # ==================== 启动入口 ====================
 
+DEFAULT_HTTP_HOST = "127.0.0.1"
+
+
 def run_server(
     project_root: Optional[str] = None,
     transport: str = 'stdio',
-    host: str = '0.0.0.0',
+    host: str = DEFAULT_HTTP_HOST,
     port: int = 3333
 ):
     """
@@ -1307,9 +1308,14 @@ def run_server(
     Args:
         project_root: 项目根目录路径
         transport: 传输模式，'stdio' 或 'http'
-        host: HTTP模式的监听地址，默认 0.0.0.0
+        host: HTTP 模式的监听地址，默认仅本机访问
         port: HTTP模式的监听端口，默认 3333
     """
+    # 与工具使用相同的项目根目录，读取令牌前先加载 .env，不依赖 AI 库的导入时机。
+    root = Path(project_root) if project_root else Path(__file__).resolve().parents[1]
+    load_dotenv(root / ".env", override=False)
+    auth = http_auth_middleware() if transport == 'http' else None
+
     # 初始化工具实例
     _get_tools(project_root)
 
@@ -1321,7 +1327,7 @@ def run_server(
 
     print()
     print("=" * 60)
-    print("  TrendRadar MCP Server - FastMCP 2.0")
+    print(f"  TrendRadar MCP Server v{mcp_version} (FastMCP {fastmcp_version})")
     print("=" * 60)
     print(f"  传输模式: {transport.upper()}")
 
@@ -1329,8 +1335,11 @@ def run_server(
         print("  协议: MCP over stdio (标准输入输出)")
         print("  说明: 通过标准输入输出与 MCP 客户端通信")
     elif transport == 'http':
-        print(f"  协议: MCP over HTTP (生产环境)")
+        print("  协议: MCP over HTTP")
         print(f"  服务器监听: {host}:{port}")
+        print(f"  Bearer 认证: {'已启用' if auth else '未启用'}")
+        if not auth and host not in (DEFAULT_HTTP_HOST, '::1', 'localhost'):
+            print("  警告: 非本机监听且未设置 MCP_HTTP_TOKEN，请限制端口访问范围。")
 
     if project_root:
         print(f"  项目目录: {project_root}")
@@ -1394,22 +1403,23 @@ def run_server(
 
     sys.stdout = _banner_stdout
 
-    # 根据传输模式运行服务器
+    # 已输出 TrendRadar 启动信息，跳过 FastMCP 横幅及其联网更新检查。
     if transport == 'stdio':
-        mcp.run(transport='stdio')
+        mcp.run(transport='stdio', show_banner=False)
     elif transport == 'http':
-        # HTTP 模式（生产推荐）
         mcp.run(
             transport='http',
+            show_banner=False,
             host=host,
             port=port,
-            path='/mcp'  # HTTP 端点路径
+            path='/mcp',
+            middleware=[auth] if auth else None,
         )
     else:
         raise ValueError(f"不支持的传输模式: {transport}")
 
 
-if __name__ == '__main__':
+def main():
     import argparse
 
     parser = argparse.ArgumentParser(
@@ -1423,12 +1433,12 @@ if __name__ == '__main__':
         '--transport',
         choices=['stdio', 'http'],
         default='stdio',
-        help='传输模式：stdio (默认) 或 http (生产环境)'
+        help='传输模式：stdio (默认) 或 http (可设置环境变量 MCP_HTTP_TOKEN 启用 Bearer 认证)'
     )
     parser.add_argument(
         '--host',
-        default='0.0.0.0',
-        help='HTTP模式的监听地址，默认 0.0.0.0'
+        default=DEFAULT_HTTP_HOST,
+        help='HTTP 模式的监听地址，默认 %(default)s。显式指定 0.0.0.0 可监听所有 IPv4 接口'
     )
     parser.add_argument(
         '--port',
@@ -1449,3 +1459,7 @@ if __name__ == '__main__':
         host=args.host,
         port=args.port
     )
+
+
+if __name__ == '__main__':
+    main()

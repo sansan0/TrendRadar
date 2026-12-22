@@ -131,7 +131,7 @@ export function ProTextFields({ file, value, line, column, revealSeq, onNavigate
       </div>
       <div className="flex flex-wrap items-baseline justify-between gap-1">
         <label htmlFor={id} className="text-sm font-medium">{t(...labels[section.kind])}</label>
-        <span className="text-xs tabular-nums text-[var(--text-muted)]">{t('第 ' + line + ' 行，第 ' + column + ' 列', 'Line ' + line + ', column ' + column)}</span>
+        <span className="text-xs tabular-nums text-[var(--text-muted)]">{t('第 {v0} 行，第 {v1} 列', 'Line {v0}, column {v1}', { v0: line, v1: column })}</span>
       </div>
       <div className="relative rounded-lg border border-[var(--border-default)] bg-[var(--bg-base)] focus-within:border-[var(--brand-primary)]">
         {/* The mirror keeps the selected source line visible without taking focus from CodeMirror. */}

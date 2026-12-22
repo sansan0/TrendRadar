@@ -18,6 +18,7 @@ import { ChangesDialog } from '@/components/modals/ChangesDialog'
 import { ImportSyncDialog } from '@/components/modals/ImportSyncDialog'
 import { ReportPreviewPanel } from '@/components/modals/ReportPreviewPanel'
 import { TopNavBar } from '@/components/layout/TopNavBar'
+import { CommandPalette } from '@/components/layout/CommandPalette'
 import { GuidedTrialFiles } from '@/components/guided/GuidedTrialFiles'
 import { OnboardingSection } from '@/components/sections/OnboardingSection'
 
@@ -1051,6 +1052,72 @@ const cases: Array<[string, () => Promise<void>]> = [
     assert.ok(editor.files['ai_interests.txt'].includes('TrendRadar AI 兴趣描述文件'))
     assert.ok(editor.files['ai_analysis_prompt.txt'].includes('TrendRadar AI 分析提示词配置'))
     assert.ok(editor.files['ai_translation_prompt.txt'].includes('TrendRadar AI 翻译提示词配置'))
+  }],
+  ['onboarding export guide, guided command palette, changes baseline/jump, and ProYamlFields hints stay aligned with UI', async () => {
+    // 1. Onboarding export guide points to bottom-left Config menu (not stale top-right Export) and opens Export Config directly
+    await mount(<><OnboardingSection /><CommandPalette /></>)
+    assert.equal(renderError, undefined)
+    const guideSection = host.querySelector<HTMLElement>('#guided-anchor-export-guide')!
+    assert.ok(guideSection, 'Export guide section should render')
+    const guideToggle = guideSection.querySelector<HTMLButtonElement>('button')!
+    await act(async () => guideToggle.click())
+    const guideText = guideSection.textContent ?? ''
+    assert.equal(guideText.includes('点击右上角「导出」'), false, 'Guide must not reference removed top-right Export button')
+    assert.ok(guideText.includes('配置 → 导出全部配置'), 'Guide should point to Config -> Export All Files')
+    const openExportBtn = [...guideSection.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes('打开导出配置'))!
+    assert.ok(openExportBtn, 'Export guide should include direct Open Export Config action')
+    assert.equal(editor.exportOpen, false)
+    await act(async () => openExportBtn.click())
+    assert.equal(editor.exportOpen, true)
+
+    // 2. CommandPalette in Guided mode exposes Save & Switch Setups, Export All Files, and Load Official / Import Local
+    await act(async () => editor.setCommandOpen(true))
+    const paletteText = document.body.textContent ?? ''
+    assert.ok(paletteText.includes('保存与切换方案'))
+    assert.ok(paletteText.includes('导出全部配置（ZIP / .env / Secrets）'))
+    assert.ok(paletteText.includes('加载官网最新配置 / 导入本地文件'))
+    await act(async () => editor.setCommandOpen(false))
+
+    // 3. ProYamlFields renders platforms.sources hint once without confusing text or per-row repetition
+    await unmount()
+    localStorage.setItem('tr_editor_workspace_mode', 'pro')
+    await mount(<main><ProFileFields /></main>)
+    await act(async () => editor.openSourceTarget({ file: 'config.yaml', path: ['platforms', 'sources'] }))
+    const sourcesRow = host.querySelector<HTMLElement>(`[data-field-path='["platforms","sources"]']`)!
+    const sourcesText = sourcesRow.textContent ?? ''
+    assert.ok(sourcesText.includes('热榜平台列表，采集时会按此顺序抓取已启用的平台。'))
+    assert.equal(sourcesText.includes('采集启用的来源时'), false)
+    assert.equal(sourcesText.includes('更新后的来源列表'), false)
+    for (const idx of [0, 1, 2]) {
+      const itemRow = host.querySelector<HTMLElement>(`[data-field-path='["platforms","sources",${idx}]']`)!
+      assert.ok(itemRow, `Expected platform item row [${idx}]`)
+      assert.equal(itemRow.querySelectorAll('p').length, 0, `Platform item row [${idx}] should not repeat a hint paragraph`)
+    }
+
+    // 4. ChangesDialog defaults to baseline comparison after custom import and switches Pro view to features on Inspect click
+    await unmount()
+    localStorage.setItem('tr_editor_workspace_mode', 'pro')
+    const baseFiles = getDefaultFiles('zh')
+    const importedConfig = baseFiles['config.yaml'].replace('Asia/Shanghai', 'Asia/Tokyo')
+    function ChangesHost() {
+      const { changesRequest, setChangesRequest } = useEditor()
+      return changesRequest ? <ChangesDialog request={changesRequest} onClose={() => setChangesRequest(null)} /> : null
+    }
+    await mount(<><main><ProFileFields /></main><ChangesHost /></>)
+    await act(async () => {
+      editor.loadFiles({ 'config.yaml': importedConfig }, true)
+      editor.setConfigValue(['notification', 'channels', 'telegram', 'bot_token'], '123456:test-token')
+    })
+    assert.equal(editor.hasCustomBaseline, true)
+    assert.equal(editor.proView, 'file')
+    await act(async () => editor.setChangesRequest({ file: 'config.yaml' }))
+    const dialogText = document.body.textContent ?? ''
+    assert.equal(dialogText.includes('Asia/Tokyo'), false, 'Baseline comparison should hide pre-import baseline edits by default')
+    const inspectBtn = [...document.body.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === '去修改')!
+    assert.ok(inspectBtn, 'Health issue Inspect button should render in ChangesDialog')
+    await act(async () => inspectBtn.click())
+    assert.equal(editor.proView, 'features', 'Clicking Inspect in ChangesDialog should switch Pro mode to Visual features view')
+    assert.equal(editor.activeSection, 'push')
   }],
 ]
 

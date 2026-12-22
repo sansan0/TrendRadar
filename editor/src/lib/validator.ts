@@ -4,6 +4,10 @@ import { parseFrequencyWords, testTitlesAgainstFrequency } from './frequency-par
 import { parseTimelinePresets, validateTimelinePreset } from './timeline-engine.ts'
 import { getInObject, parseConfigYaml, type YamlParseResult } from './yaml-doc.ts'
 
+export function needsOpenAiPrefixHint(model: string, apiBase: string): boolean {
+  return Boolean(apiBase && model && !/^(openai|azure|ollama|ollama_chat)\//.test(model))
+}
+
 function splitAccounts(val: unknown): string[] {
   const s = String(val ?? '').trim()
   if (!s) return []
@@ -261,10 +265,10 @@ export function runHealthCheck(
           file: 'config.yaml',
           titleZh: 'AI 模型格式必须为 "提供商/模型名"',
           titleEn: 'AI model must follow "provider/model" format',
-          descZh: `当前值 "${aiModel || '(空)'}" 缺少斜杠前缀（如 deepseek/deepseek-v4-flash 或 openai/gpt-4o），LiteLLM 会直接校验失败。`,
-          descEn: `Current value "${aiModel || '(empty)'}" lacks a provider prefix (e.g. deepseek/deepseek-v4-flash).`,
+          descZh: `当前值 "${aiModel || '(空)'}" 缺少斜杠前缀（如 deepseek/deepseek-flash 或 openai/gpt-4o），LiteLLM 会直接校验失败。`,
+          descEn: `Current value "${aiModel || '(empty)'}" lacks a provider prefix (e.g. deepseek/deepseek-flash).`,
         })
-      } else if (aiBase && !aiModel.startsWith('openai/') && !aiModel.startsWith('azure/') && !aiModel.startsWith('ollama/')) {
+      } else if (needsOpenAiPrefixHint(aiModel, aiBase)) {
         issues.push({
           id: 'ai-relay-prefix',
           severity: 'warning',
@@ -377,7 +381,7 @@ export function runHealthCheck(
           titleZh: `检测到 ${exposed.length} 项敏感密钥直接写在 config.yaml 中`,
           titleEn: `${exposed.length} secret(s) detected in config.yaml`,
           descZh: `包含：${exposed.slice(0, 4).join('、')}${exposed.length > 4 ? ' 等' : ''}。GitHub 仓库切勿提交明文密钥，请在「导出配置」中开启自动脱敏并改用 GitHub Secrets。`,
-          descEn: `Detected: ${exposed.slice(0, 4).join(', ')}. Enable sanitization in Export Center and move them to GitHub Secrets.`,
+          descEn: `Detected: ${exposed.slice(0, 4).join(', ')}. Enable sanitization in Export Config and move them to GitHub Secrets.`,
         })
       }
 

@@ -134,7 +134,7 @@ cd 你的项目名
 
 ### HTTP 模式（可选）
 
-如果需要远程访问或多客户端共享，可以使用 HTTP 模式：
+如果需要在本机多个客户端间共享服务，可以使用 HTTP 模式。以下脚本默认只监听本机。
 
 #### Windows
 
@@ -150,5 +150,7 @@ cd 你的项目名
 
 ```
 类型: streamableHttp
-URL: http://localhost:3333/mcp
+URL: http://127.0.0.1:3333/mcp
 ```
+
+如已设置 `MCP_HTTP_TOKEN`，在客户端添加请求头 `Authorization: Bearer <令牌>`。连接 VPS 时请参考[远程访问指南](mcp_doc/MCP_USER_GUIDE.md#远程访问)，使用 HTTPS 反向代理或 SSH 隧道。

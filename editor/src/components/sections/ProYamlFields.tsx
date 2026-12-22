@@ -278,7 +278,7 @@ function FieldRow({ field, view, references }: {
         )}
       </div>
       {hint && (
-        <p title={field.comment} className="mt-1 text-xs leading-relaxed text-[var(--text-muted)] [overflow-wrap:anywhere]">
+        <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)] [overflow-wrap:anywhere]">
           {hint}
         </p>
       )}

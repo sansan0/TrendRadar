@@ -48,6 +48,7 @@ import { AI_PROVIDER_PRESETS, type AiProviderPreset } from '@/lib/presets'
 import type { Lang } from '@/lib/types'
 import type { RegionKey } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { needsOpenAiPrefixHint } from '@/lib/validator'
 import { getInObject } from '@/lib/yaml-doc'
 import { useEditor } from '@/store/editor-store'
 
@@ -110,7 +111,7 @@ export function AiSection() {
       : 0
 
   /* ---------- Read config values ---------- */
-  const aiModel = String(getInObject<string>(configData, ['ai', 'model'], 'deepseek/deepseek-v4-flash') ?? '')
+  const aiModel = String(getInObject<string>(configData, ['ai', 'model'], 'deepseek/deepseek-flash') ?? '')
   const aiApiKey = String(getInObject<string>(configData, ['ai', 'api_key'], '') ?? '')
   const aiApiBase = String(getInObject<string>(configData, ['ai', 'api_base'], '') ?? '')
   const aiTimeout = Number(getInObject<number>(configData, ['ai', 'timeout'], 120))
@@ -203,12 +204,7 @@ export function AiSection() {
   /* ---------- Derived checks ---------- */
   const trimmedModel = aiModel.trim()
   const trimmedBase = aiApiBase.trim()
-  const needsOpenAiPrefixHint =
-    trimmedBase.length > 0 &&
-    trimmedModel.length > 0 &&
-    !trimmedModel.startsWith('openai/') &&
-    !trimmedModel.startsWith('ollama/') &&
-    !trimmedModel.startsWith('azure/')
+  const showOpenAiPrefixHint = needsOpenAiPrefixHint(trimmedModel, trimmedBase)
 
   const modelMissingSlash = trimmedModel.length > 0 && !trimmedModel.includes('/')
 
@@ -415,7 +411,10 @@ export function AiSection() {
       active: filterMethod === 'ai',
       label: t('AI 智能筛选', 'AI Smart Filter'),
       crossSection: true,
-      title: t('点击前往「02 内容筛选 · AI 智能筛选」查看或开启', 'Go to 02 Content Filter (AI mode)'),
+      title:
+        workspaceMode === 'pro'
+          ? t('点击前往「内容筛选 · AI 智能筛选」查看或开启', 'Go to Content Filter (AI mode)')
+          : t('点击前往「02 内容筛选 · AI 智能筛选」查看或开启', 'Go to 02 Content Filter (AI mode)'),
       onJump: () => {
         focusVisual('filter', 'pro-anchor-ai-interests', { filterMode: 'ai' })
         if (workspaceMode === 'pro') focusSourceFromForm({ file: 'config.yaml', path: ['ai_filter'] })
@@ -426,7 +425,10 @@ export function AiSection() {
       active: smartSearchActive,
       label: t('Smart 联网搜索', 'Smart Web Search'),
       crossSection: true,
-      title: t('点击前往「01 信息来源 · 定时联网搜索」查看或开启', 'Go to 01 Data Sources (Web Search)'),
+      title:
+        workspaceMode === 'pro'
+          ? t('点击前往「信息来源 · 定时联网搜索」查看或开启', 'Go to Data Sources (Web Search)')
+          : t('点击前往「01 信息来源 · 定时联网搜索」查看或开启', 'Go to 01 Data Sources (Web Search)'),
       onJump: () => {
         setSourcesSubTab('search')
         focusVisual('sources', 'pro-anchor-search')
@@ -654,8 +656,8 @@ export function AiSection() {
           <SettingRow
             label={t('模型标识 (model)', 'Model Identifier (model)')}
             description={t(
-              '采用「提供商/模型名」格式，如 deepseek/deepseek-v4-flash。',
-              'Use "provider/model" format, e.g. deepseek/deepseek-v4-flash.',
+              '采用「提供商/模型名」格式，如 deepseek/deepseek-flash。',
+              'Use "provider/model" format, e.g. deepseek/deepseek-flash.',
             )}
             tooltip={t(
               'TrendRadar 通过 LiteLLM 统一路由大模型，斜杠前的提供商前缀决定调用协议（官方直连如 deepseek/、openai/、gemini/；第三方中转站需用 openai/ 前缀）。',
@@ -668,7 +670,7 @@ export function AiSection() {
                 <Input
                   value={aiModel}
                   onChange={(e) => setConfigValue(['ai', 'model'], e.target.value)}
-                  placeholder="deepseek/deepseek-v4-flash"
+                  placeholder="deepseek/deepseek-flash"
                   className={cn(
                     'font-mono text-sm flex-1',
                     modelMissingSlash && 'border-amber-500/70 focus:border-amber-500',
@@ -676,7 +678,7 @@ export function AiSection() {
                   spellCheck={false}
                 />
 
-                {needsOpenAiPrefixHint && (
+                {showOpenAiPrefixHint && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -905,8 +907,8 @@ export function AiSection() {
             <SettingRow
               label={t('备用回退模型 (fallback_models)', 'Fallback Models (fallback_models)')}
               description={t(
-                '主模型失败时按顺序降级尝试，格式同 model。',
-                'Tried in order if the primary model fails (provider/model format).',
+                '按顺序尝试备用模型。共用网关时使用相同前缀，切换提供商时需单独配置凭据。',
+                'Fallbacks run in order. Use the same prefix for one gateway. Other providers need separate credentials.',
               )}
               vertical
             >
@@ -1371,10 +1373,17 @@ export function AiSection() {
             '分析提示词模板（一般无需修改）',
             'Analysis Prompt Template (Optional)',
           )}
-          description={t(
-            '内置提示词已针对热点脉络提炼调优；如需自定义文风可在侧边文件栏打开查看',
-            'Built-in prompt is pre-tuned; open in the side file panel only if you want custom tone',
-          )}
+          description={
+            workspaceMode === 'pro'
+              ? t(
+                  '内置提示词已针对热点脉络提炼调优；如需自定义文风可在左侧源码栏打开查看',
+                  'Built-in prompt is pre-tuned; open in the left source pane only if you want custom tone',
+                )
+              : t(
+                  '内置提示词已针对热点脉络提炼调优；如需自定义文风可在侧边文件栏打开查看',
+                  'Built-in prompt is pre-tuned; open in the side file panel only if you want custom tone',
+                )
+          }
           customizedCount={analysisPromptCustomized}
           icon={<FileCode2 className="h-4 w-4" />}
         >
@@ -1722,10 +1731,15 @@ export function AiSection() {
                     )}
                   </div>
                   <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                    {t(
-                      '控制批量标题翻译的系统提示词。程序依赖其逐行对齐格式把译文贴回原新闻，一般不建议自行修改；如确需查看或微调术语，可在侧边栏打开。',
-                      'System prompt for batch headline translation. Output line alignment is strict, so editing is generally not recommended.',
-                    )}
+                    {workspaceMode === 'pro'
+                      ? t(
+                          '控制批量标题翻译的系统提示词。程序依赖其逐行对齐格式把译文贴回原新闻，一般不建议自行修改；如确需查看或微调术语，可在左侧源码栏打开。',
+                          'System prompt for batch headline translation. Output line alignment is strict, so editing is rarely needed; open in the left source pane to inspect.',
+                        )
+                      : t(
+                          '控制批量标题翻译的系统提示词。程序依赖其逐行对齐格式把译文贴回原新闻，一般不建议自行修改；如确需查看或微调术语，可在侧边栏打开。',
+                          'System prompt for batch headline translation. Output line alignment is strict, so editing is generally not recommended.',
+                        )}
                   </p>
                 </div>
 

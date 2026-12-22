@@ -75,8 +75,11 @@ export function GuidedStarter() {
     ? (ai ? 'ai_interests.txt' : 'frequency_words.txt')
     : 'config.yaml'
 
+  const rawPlatformSources = getInObject<unknown[]>(configData, ['platforms', 'sources'], [])
+  const platformCount = Array.isArray(rawPlatformSources) ? rawPlatformSources.length : 0
+
   const sources = [
-    { key: 'platforms', title: t('热榜平台 (11 站)', 'Hotlists'), enabled: true },
+    { key: 'platforms', title: t('热榜平台 ({v0} 站)', 'Hotlists ({v0})', { v0: platformCount }), enabled: true },
     { key: 'rss', title: t('RSS 订阅', 'RSS feeds'), enabled: true },
     { key: 'web_search', title: t('定时联网搜索', 'Web search'), enabled: false },
   ]
@@ -231,8 +234,8 @@ export function GuidedStarter() {
                 </span>
                 <InfoTooltip
                   content={t(
-                    '如需配置 Telegram、邮件、Bark、ntfy、Slack 等更多渠道，点击下方「打开完整推送与定时」即可。',
-                    'For Telegram, Email, Bark, ntfy, Slack, or Generic Webhooks, open full Push & Schedule settings below.',
+                    '如需配置 Telegram、邮件、Bark、ntfy、Slack 等更多渠道，点击下方入口进入「05 推送与定时」即可。',
+                    'For Telegram, Email, Bark, ntfy, Slack, or Generic Webhooks, use the link below to open "05 Push & Schedule".',
                   )}
                 >
                   <button

@@ -422,7 +422,8 @@ function timelinePurpose(path: YamlPath, after?: string): Copy | undefined {
   const nested = path[0] === 'presets' ? path.slice(2) : path[0] === 'custom' ? path.slice(1) : null
   if (!nested) return
   const [area] = nested
-  if (area === 'name' || area === 'description') return ['更改这套时间线在预设列表中显示的名称或说明。', 'Changes the name or description shown for this timeline preset.']
+  if (area === 'name') return ['这套时间线预设的显示名称。', 'Display name for this timeline preset.']
+  if (area === 'description') return ['这套时间线预设的适用场景说明。', 'Description explaining this timeline preset.']
   if (area === 'overlap' && nested[1] === 'policy') {
     if (after === '"last_wins"') return ['时段重叠时，采用日计划列表中排在后面的时段。', 'When time windows overlap, the later entry in the day plan takes precedence.']
     return ['这个策略决定遇到重叠时段时，调度要报错还是采用后列出的时段。', 'This policy determines whether overlapping windows raise an error or the later entry takes precedence.']
@@ -446,7 +447,11 @@ function timelinePurpose(path: YamlPath, after?: string): Copy | undefined {
     }
     const action = field.length === 1 && Object.hasOwn(actions, field[0]) ? actions[String(field[0])] : undefined
     if (action) return [`${scope[0]}，此开关决定是否${action[0]}。对应功能还需在主配置中启用。`, `${scope[1]}, this switch controls ${action[1]}. The feature must also be enabled in the main configuration.`]
-    if (!field.length) return ['启用这套时间线时，这组设置决定匹配时段内执行哪些任务。', 'When this timeline is active, these settings determine which tasks run in the matching time window.']
+    if (!field.length) {
+      return area === 'default'
+        ? ['未命中任何具体时段时，按这组默认设置执行。', 'Fallback settings applied when outside all defined time windows.']
+        : ['启用这套时间线时，这组设置决定匹配时段内执行哪些任务。', 'When this timeline is active, these settings determine which tasks run in the matching time window.']
+    }
   }
   if (nested.length === 0) return ['调度选择这套预设后，会使用其中的日计划和时段运行。', 'Selecting this schedule preset makes runs follow its day plans and time windows.']
 }
@@ -460,8 +465,19 @@ function sourceListPurpose(path: YamlPath, kind: FieldChange['kind'], isReorder?
       : ['调整了热榜平台的排列优先级，按平台展示与抓取顺序会随之更新。', 'Reorders hotlist platform priority for collection and source-grouped reports.']
   }
   if (path.length < 3 || (path.length === 3 && typeof path[2] === 'number')) {
-    if (kind === 'removed') return ['移出的来源将从采集列表中删除。', 'Removed sources are dropped from the collection list.']
-    return ['采集启用的来源时，会使用更新后的来源列表。', 'Collection uses the updated list of enabled sources.']
+    if (kind === 'removed') {
+      return rss
+        ? ['移出的 RSS 订阅源将不再参与抓取。', 'Removed RSS feeds are no longer fetched.']
+        : ['移出的热榜平台将不再参与抓取。', 'Removed hotlist platforms are no longer crawled.']
+    }
+    if (kind === 'added') {
+      return rss
+        ? ['新增的 RSS 订阅源启用后将参与抓取。', 'Added RSS feeds are fetched when enabled.']
+        : ['新增的热榜平台启用后将参与抓取。', 'Added hotlist platforms are crawled when enabled.']
+    }
+    return rss
+      ? ['将按更新后的 RSS 订阅列表抓取已启用的源。', 'RSS crawling fetches enabled entries from the updated feed list.']
+      : ['将按更新后的热榜平台列表抓取已启用的平台。', 'Hotlist crawling fetches enabled entries from the updated platform list.']
   }
   if (typeof path[2] !== 'number' || path.length !== 4) return
   const fields: Record<string, Copy> = {
@@ -575,9 +591,257 @@ export function explainFieldChange(file: ConfigFileKey, change: FieldChange, bas
   return tr(lang, '随附模板没有提供此项的作用说明，具体行为取决于运行版本如何读取它。', 'The bundled template does not document this option. Its effect depends on how your version reads it.')
 }
 
+const STATIC_CONFIG_HINTS = new Map<string, Copy>(Object.entries({
+  'platforms.sources': [
+    '热榜平台列表，采集时会按此顺序抓取已启用的平台。',
+    'Hotlist platforms crawled in order (only enabled entries are fetched).',
+  ],
+  'rss.freshness_filter': [
+    '按文章发布时间过滤超龄旧文（仅影响推送，文章仍会入库）。',
+    'Filters stale RSS articles by publish age at push time (all articles are still stored).',
+  ],
+  'rss.feeds': [
+    'RSS 订阅源列表；单源可单独设置 max_age_days 或 max_items 覆盖全局。',
+    'RSS/Atom feed list; individual feeds can override max_age_days or max_items.',
+  ],
+  'web_search.max_items_per_topic': [
+    '每个搜索主题默认最多展示的条数（0 为不限；可在任务文件中用 @N 单独覆盖）。',
+    'Default max results shown per topic (0 = unlimited; overridable per topic via @N).',
+  ],
+  'web_search.providers': [
+    '联网搜索引擎的接口地址与访问凭证配置。',
+    'Endpoints and credentials for web search providers.',
+  ],
+  'report.mode': [
+    '报告推送范围：daily = 当日汇总，current = 当前榜单，incremental = 仅推新增。',
+    'Report scope: daily = full-day digest, current = live rankings, incremental = new items only.',
+  ],
+  'filter.method': [
+    '内容筛选方式：keyword = 零成本关键词规则，ai = 自然语言 AI 智能筛选。',
+    'Filtering method: keyword = zero-cost keyword rules, ai = AI semantic filter.',
+  ],
+  'display.region_order': [
+    '报告与推送中各内容板块从上到下的排列顺序。',
+    'Top-to-bottom display order of enabled sections in reports and notifications.',
+  ],
+  'display.regions': [
+    '控制报告与推送中各个内容板块的显隐开关。',
+    'Show or hide individual content sections in reports and notifications.',
+  ],
+  'display.standalone': [
+    '独立展示区配置，可将指定平台或 RSS 源绕过关键词过滤完整输出。',
+    'Standalone showcase settings to output picked platforms or RSS feeds unfiltered.',
+  ],
+  'display.standalone.platforms': [
+    '加入独立展示区的热榜平台 ID 列表（绕过关键词过滤）。',
+    'Hotlist platform IDs shown unfiltered in the standalone section.',
+  ],
+  'display.standalone.rss_feeds': [
+    '加入独立展示区的 RSS 订阅源 ID 列表（绕过关键词过滤）。',
+    'RSS feed IDs shown unfiltered in the standalone section.',
+  ],
+  'notification.channels': [
+    '各通知渠道的机器人 Webhook、Token 或邮箱配置。',
+    'Webhooks, tokens, and email settings for notification channels.',
+  ],
+  'storage.formats': [
+    '控制本地存储与导出文件的生成格式（SQLite 主库需保持开启）。',
+    'Controls generated storage and report formats (keep primary SQLite enabled).',
+  ],
+  'storage.local': [
+    '本地磁盘数据目录与历史归档保留策略。',
+    'Local data directory and archive retention policy.',
+  ],
+  'storage.remote': [
+    '兼容 S3 协议的远程云存储配置（Cloudflare R2 / 阿里云 OSS / AWS S3 等）。',
+    'S3-compatible remote storage settings (Cloudflare R2, OSS, COS, S3, etc.).',
+  ],
+  'storage.pull': [
+    '启动时自动从远程 S3 云端拉取近期数据到本地（适用于本地 MCP 查询等）。',
+    'Pulls recent archives from remote S3 storage on startup (useful for local MCP).',
+  ],
+  'ai.fallback_models': [
+    '主模型调用失败时，按此顺序依次尝试的备用模型列表。',
+    'Backup models tried in order if the primary AI model fails.',
+  ],
+  'ai.extra_params': [
+    '原样透传给 LiteLLM 底层请求的额外模型参数（如 top_p 等）。',
+    'Extra model parameters passed directly through to LiteLLM (e.g. top_p).',
+  ],
+  'ai_translation.scope': [
+    '控制哪些板块参与 AI 翻译（display.regions 关闭的板块会自动跳过）。',
+    'Selects which sections are translated (regions hidden in display.regions are skipped).',
+  ],
+  'advanced.crawler': [
+    '热榜抓取的请求间隔与本地代理设置。',
+    'Request spacing and local proxy settings for hotlist crawling.',
+  ],
+  'advanced.rss': [
+    'RSS 抓取的请求间隔、超时与专属代理设置。',
+    'Request spacing, timeout, and proxy settings for RSS feeds.',
+  ],
+  'advanced.web_search': [
+    '联网搜索的请求间隔、超时重试与专属代理设置。',
+    'Request spacing, timeout, retries, and proxy settings for web search.',
+  ],
+  'advanced.weight': [
+    '热榜综合排序权重（rank + frequency + hotness 之和应为 1.0）。',
+    'Hotlist ranking weights (rank + frequency + hotness should sum to 1.0).',
+  ],
+  'advanced.batch_size': [
+    '各推送平台单条消息的最大字节分批上限（通常保持默认即可）。',
+    'Per-platform byte limit before splitting long messages (usually keep defaults).',
+  ],
+} satisfies Record<string, Copy>))
+
+const REGION_HINTS: Record<string, Copy> = {
+  new_items: ['新增热点区：汇总本次新上榜的热榜、RSS 与联网搜索条目。', 'New Items: aggregates newly surfaced hotlist, RSS, and web search items.'],
+  hotlist: ['热榜筛选区：经关键词或 AI 筛选命中的热榜新闻。', 'Hotlist Digest: hotlist headlines matched by keywords or AI filter.'],
+  rss: ['RSS 订阅区：已启用的 RSS 订阅文章（关闭同时跳过 RSS 分析）。', 'RSS Feeds: articles from enabled RSS feeds (disabling also skips RSS analysis).'],
+  web_search: ['联网搜索区：按搜索主题主动检索并过滤后的结果。', 'Web Search: filtered results from scheduled web search topics.'],
+  standalone: ['独立展示区：完整展示指定平台或 RSS 源，不受关键词过滤。', 'Standalone Showcase: full unfiltered output for selected platforms or RSS feeds.'],
+  ai_analysis: ['AI 深度分析区：大模型提炼的热点脉络与趋势结论。', 'AI Analysis: LLM-synthesized trends and key takeaways.'],
+}
+
+const REGION_SHORT_LABELS: Record<string, Copy> = {
+  new_items: ['新增热点区', 'New Items'],
+  hotlist: ['热榜筛选区', 'Hotlist Digest'],
+  rss: ['RSS 订阅区', 'RSS Feeds'],
+  web_search: ['联网搜索区', 'Web Search'],
+  standalone: ['独立展示区', 'Standalone Showcase'],
+  ai_analysis: ['AI 深度分析区', 'AI Analysis'],
+}
+
+const WEEKDAY_LABELS: Record<string, Copy> = {
+  '1': ['周一', 'Monday'],
+  '2': ['周二', 'Tuesday'],
+  '3': ['周三', 'Wednesday'],
+  '4': ['周四', 'Thursday'],
+  '5': ['周五', 'Friday'],
+  '6': ['周六', 'Saturday'],
+  '7': ['周日', 'Sunday'],
+}
+
+function sanitizeCustomRawComment(rawComment: string, lang: Lang): string {
+  const lines = rawComment
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => {
+      if (!line) return false
+      if (/^[=═─━\s-]+$/.test(line)) return false
+      // Skip commented-out YAML key-value examples such as `frequency_file: "xxx.txt"`
+      if (/^[a-zA-Z0-9_.-]+\s*:\s*/.test(line)) return false
+      return true
+    })
+  const first = lines[0] ?? ''
+  if (!first) return ''
+  const hasCjk = /[\u4e00-\u9fa5]/.test(first)
+  if ((lang === 'zh' && hasCjk) || (lang === 'en' && !hasCjk)) {
+    return first
+  }
+  return ''
+}
+
+function describeTimelineFieldHint(path: YamlPath, lang: Lang): string | undefined {
+  const pick = (pair: Copy) => tr(lang, pair[0], pair[1])
+  if (path[0] === 'presets' && path.length === 2) {
+    // Preset cards display their localized preset name on the header; avoid noisy boilerplate
+    return ''
+  }
+  const nested = path[0] === 'presets' ? path.slice(2) : path[0] === 'custom' ? path.slice(1) : null
+  if (!nested || nested.length === 0) return ''
+  const [area] = nested
+
+  if (area === 'name') return pick(['这套时间线预设的显示名称。', 'Display name for this timeline preset.'])
+  if (area === 'description') return pick(['这套时间线预设的适用场景说明。', 'Short description of this timeline preset.'])
+  if (area === 'overlap') {
+    if (nested.length === 1) return pick(['时段重叠时的冲突处理策略（一般保持默认即可）。', 'Policy for handling overlapping time windows.'])
+    if (nested[1] === 'policy') return pick(['error = 重叠时报错；last_wins = 采用日计划中靠后的时段。', 'error = fail on overlap; last_wins = later period in day plan takes precedence.'])
+    return ''
+  }
+  if (area === 'week_map') {
+    if (nested.length === 1) return pick(['指定周一（1）到周日（7）分别采用哪份日计划。', 'Maps each weekday (1 = Mon to 7 = Sun) to a day plan.'])
+    const day = WEEKDAY_LABELS[String(nested[1])]
+    return day ? pick(day) : ''
+  }
+  if (area === 'day_plans') {
+    if (nested.length === 1) return pick(['日计划定义，将时间段组合成一天的调度安排。', 'Day plans assembling defined periods into daily schedules.'])
+    // Individual plan cards (`workday`, `weekend`) and list entries (`[0]`, `[1]`) need no repeated hint
+    if (nested.length === 2) return ''
+    if (nested.length === 3 && nested[2] === 'periods') {
+      return pick(['该日计划包含的时间段列表（按先后顺序生效）。', 'Ordered period keys included in this day plan.'])
+    }
+    if (nested.length >= 4 && nested[2] === 'periods') return ''
+    return ''
+  }
+  if (area === 'default' || area === 'periods') {
+    if (area === 'default' && nested.length === 1) {
+      return pick(['未命中任何具体时段时的默认执行行为。', 'Default behavior when outside all defined time windows.'])
+    }
+    if (area === 'periods' && nested.length === 1) {
+      return pick(['定义各时间段的起止时间与采集、分析、推送规则。', 'Time window definitions with start/end times and task rules.'])
+    }
+    // Individual period cards (`morning_briefing`, `evening_summary`, etc.) show their name on the header
+    if (area === 'periods' && nested.length === 2) return ''
+
+    const field = area === 'periods' ? nested.slice(2) : nested.slice(1)
+    const isDefault = area === 'default'
+    if (field[0] === 'name') return pick(['该时段的显示名称（用于时间线视图与运行日志）。', 'Display name for this time window in timeline views and logs.'])
+    if (field[0] === 'start') return pick(['时段开始时间（HH:MM，如 09:00）。', 'Window start time in HH:MM format (e.g. 09:00).'])
+    if (field[0] === 'end') return pick(['时段结束时间（HH:MM；早于开始时间时自动识别为跨日）。', 'Window end time in HH:MM (earlier than start wraps past midnight).'])
+    if (field[0] === 'report_mode') {
+      return pick(
+        isDefault
+          ? ['未命中具体时段时使用的报告模式（daily / current / incremental）。', 'Report mode used outside named windows (daily / current / incremental).']
+          : ['该时段使用的报告模式（daily / current / incremental）。', 'Report mode for this time window (daily / current / incremental).'],
+      )
+    }
+    if (field[0] === 'ai_mode') {
+      return pick(
+        isDefault
+          ? ['未命中具体时段时的 AI 分析范围（follow_report / daily / current / incremental）。', 'AI analysis scope outside named windows.']
+          : ['该时段的 AI 分析范围（follow_report / daily / current / incremental）。', 'AI analysis scope for this time window.'],
+      )
+    }
+    if (field[0] === 'filter_method') return pick(['覆盖该时段的筛选方式（keyword / ai；ai 需主配置同时开启）。', 'Overrides filter method (keyword / ai; ai also requires main config enabled).'])
+    if (field[0] === 'frequency_file') return pick(['该时段使用的自定义关键词规则文件。', 'Custom keyword rules file used in this window.'])
+    if (field[0] === 'interests_file') return pick(['该时段使用的自定义 AI 兴趣文件（位于 config/custom/ai/）。', 'Custom AI interests file (in config/custom/ai/) used in this window.'])
+    if (field[0] === 'search_file') return pick(['该时段使用的自定义联网搜索任务文件。', 'Custom web search queries file used in this window.'])
+    if (field[0] === 'once') {
+      if (field.length === 1) return pick(['控制该时段内各项操作是否最多只执行一次。', 'Controls whether actions run at most once in this window.'])
+      if (field[1] === 'analyze') return pick(['true = 该时段内最多分析一次；false = 不限次数。', 'true = analyze at most once per window; false = unlimited.'])
+      if (field[1] === 'push') return pick(['true = 该时段内最多推送一次；false = 不限次数。', 'true = push at most once per window; false = unlimited.'])
+      return ''
+    }
+    const actionHints: Record<string, { def: Copy; period: Copy }> = {
+      collect: {
+        def: ['未命中时段时是否采集新闻（需主配置同时启用）。', 'Whether to collect news outside named windows (requires main config enabled).'],
+        period: ['该时段是否采集新闻（需主配置同时启用）。', 'Whether to collect news in this window (requires main config enabled).'],
+      },
+      search: {
+        def: ['未命中时段时是否执行联网搜索（需主配置同时启用）。', 'Whether to run web search outside named windows (requires main config enabled).'],
+        period: ['该时段是否执行联网搜索（需主配置同时启用）。', 'Whether to run web search in this window (requires main config enabled).'],
+      },
+      analyze: {
+        def: ['未命中时段时是否执行 AI 分析（需主配置同时启用）。', 'Whether to run AI analysis outside named windows (requires main config enabled).'],
+        period: ['该时段是否执行 AI 分析（需主配置同时启用）。', 'Whether to run AI analysis in this window (requires main config enabled).'],
+      },
+      push: {
+        def: ['未命中时段时是否发送通知推送（需主配置同时启用）。', 'Whether to send notifications outside named windows (requires main config enabled).'],
+        period: ['该时段是否发送通知推送（需主配置同时启用）。', 'Whether to send notifications in this window (requires main config enabled).'],
+      },
+    }
+    const act = field.length === 1 && Object.hasOwn(actionHints, field[0]) ? actionHints[String(field[0])] : undefined
+    if (act) return pick(isDefault ? act.def : act.period)
+  }
+
+  return undefined
+}
+
 /**
- * Returns a localized description for a YAML field in ProYamlFields when
- * the raw YAML comment language differs from the active UI language.
+ * Returns a concise, localized static field hint for ProYamlFields.
+ * Curated schema hints take precedence over raw YAML comments so list items
+ * never repeat parent boilerplate and commented-out YAML lines never leak in.
  */
 export function describeYamlFieldHint(
   file: 'config.yaml' | 'timeline.yaml',
@@ -586,28 +850,85 @@ export function describeYamlFieldHint(
   rawComment: string,
   lang: Lang,
 ): string {
-  const commentFirstLines = rawComment.split('\n').slice(0, 2).join(' ').trim()
-  const hasCjk = /[\u4e00-\u9fa5]/.test(commentFirstLines)
-  if (commentFirstLines && ((lang === 'zh' && hasCjk) || (lang === 'en' && !hasCjk))) {
-    return commentFirstLines
-  }
-
   const pick = (pair: Copy) => tr(lang, pair[0], pair[1])
   const key = formatFieldPath(path)
 
   if (file === 'config.yaml') {
+    // 1. Suppress repetitive hints on list entries and self-explanatory sub-groups
+    if (
+      (path[0] === 'platforms' && path[1] === 'sources' && path.length === 3 && typeof path[2] === 'number') ||
+      (path[0] === 'rss' && path[1] === 'feeds' && path.length === 3 && typeof path[2] === 'number') ||
+      (path[0] === 'display' && path[1] === 'standalone' && (path[2] === 'platforms' || path[2] === 'rss_feeds') && path.length === 4) ||
+      (path[0] === 'ai' && path[1] === 'fallback_models' && path.length === 3) ||
+      (path[0] === 'notification' && path[1] === 'channels' && path.length === 3) ||
+      (path[0] === 'web_search' && path[1] === 'providers' && path.length === 3) ||
+      (path[0] === 'advanced' && path[1] === 'batch_size' && path.length === 3)
+    ) {
+      return ''
+    }
+
+    // 2. Dynamic label for region_order entries based on their actual current value
+    if (path[0] === 'display' && path[1] === 'region_order' && path.length === 3 && typeof value === 'string') {
+      const regionLabel = REGION_SHORT_LABELS[value]
+      return regionLabel ? pick(regionLabel) : ''
+    }
+
+    // 3. Per-item fields inside platforms.sources[i] and rss.feeds[i]
+    if (
+      ((path[0] === 'platforms' && path[1] === 'sources') || (path[0] === 'rss' && path[1] === 'feeds')) &&
+      typeof path[2] === 'number' &&
+      path.length === 4
+    ) {
+      const rss = path[0] === 'rss'
+      const attr = String(path[3])
+      if (attr === 'id') {
+        return pick(
+          rss
+            ? ['订阅源唯一标识，用于数据归档与独立展示区引用。', 'Unique feed ID used for archiving and standalone display.']
+            : ['平台唯一标识，用于数据归档与独立展示区引用。', 'Unique platform ID used for archiving and standalone display.'],
+        )
+      }
+      if (attr === 'name') return pick(['报告和推送中显示的名称。', 'Display name shown in reports and notifications.'])
+      if (attr === 'enabled') return pick(['是否启用此来源（省略时默认开启）。', 'Whether to fetch this source (enabled by default if omitted).'])
+      if (rss && attr === 'url') return pick(['RSS / Atom 订阅地址。', 'RSS / Atom feed URL.'])
+      if (rss && attr === 'max_age_days') return pick(['单独覆盖全局新鲜度天数限制（0 表示不限）。', 'Overrides global freshness max_age_days for this feed (0 = unlimited).'])
+      if (rss && attr === 'max_items') return pick(['单次抓取该订阅源最多保留的文章条数。', 'Max articles kept per fetch from this feed.'])
+      if (!rss && attr === 'expected_domain') return pick(['安全校验域名，用于核对返回链接防止劫持。', 'Expected domain used to verify returned URLs against hijacking.'])
+    }
+
+    // 4. Display regions & translation scope toggles
+    if (path[0] === 'display' && path[1] === 'regions' && path.length === 3) {
+      const regionHint = REGION_HINTS[String(path[2])]
+      if (regionHint) return pick(regionHint)
+    }
+    if (path[0] === 'ai_translation' && path[1] === 'scope' && path.length === 3) {
+      const title = FIELD_TITLES.get(key)
+      if (title) {
+        return value === false
+          ? pick(['该板块保留原始语言标题，不进行 AI 翻译。', 'Keeps original headlines in this section without translation.'])
+          : pick(['开启 AI 翻译后，自动翻译该板块的标题。', 'Translates headlines in this section when AI translation is enabled.'])
+      }
+    }
+
+    // 5. Custom web_search provider sub-fields (for non-deepseek custom providers)
+    if (path[0] === 'web_search' && path[1] === 'providers' && path.length === 4 && !fieldPurposes.has(key)) {
+      if (path[3] === 'api_key') return pick(['用于向该联网搜索引擎验证身份的 API 密钥。', 'API key authenticating requests to this search provider.'])
+      if (path[3] === 'api_base') return pick(['联网搜索请求发送的目标接口地址。', 'Endpoint URL for this search provider.'])
+    }
+
+    // 6. Curated boolean switches, static container hints, and scalar purposes
     const toggle = switches.get(key)
     if (toggle) return pick(value === false ? toggle.off : toggle.on)
+    const staticHint = STATIC_CONFIG_HINTS.get(key)
+    if (staticHint) return pick(staticHint)
     const direct = fieldPurposes.get(key)
     if (direct) return pick(direct)
-    const source = sourceListPurpose(path, 'changed')
-    if (source) return pick(source)
     const title = FIELD_TITLES.get(key)
     if (title) return pick(title)
   } else {
-    const tl = timelinePurpose(path)
-    if (tl) return pick(tl)
+    const tlHint = describeTimelineFieldHint(path, lang)
+    if (tlHint !== undefined) return tlHint
   }
 
-  return commentFirstLines
+  return sanitizeCustomRawComment(rawComment, lang)
 }

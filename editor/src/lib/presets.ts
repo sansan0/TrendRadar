@@ -103,7 +103,7 @@ export const AI_PROVIDER_PRESETS: AiProviderPreset[] = [
   {
     id: 'deepseek',
     name: 'DeepSeek',
-    model: 'deepseek/deepseek-v4-flash',
+    model: 'deepseek/deepseek-flash',
     apiBase: '',
     hintZh: '官方直连高性价比，可与联网搜索复用同一 Key（推荐）',
     hintEn: 'Cost-effective official API; shares key with DeepSeek Web Search',

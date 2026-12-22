@@ -114,6 +114,19 @@ test('Timeline engine handles cross-midnight periods and detects overlaps', () =
   }
 })
 
+test('Ollama chat and generate endpoints keep their native model prefixes', () => {
+  const files = loadRepoConfigFiles()
+  for (const model of ['ollama_chat/llama3', 'ollama/llama3']) {
+    const config = setYamlValues(files['config.yaml'], [
+      { path: ['ai_analysis', 'enabled'], value: true },
+      { path: ['ai', 'model'], value: model },
+      { path: ['ai', 'api_base'], value: 'http://127.0.0.1:11434' },
+    ])
+    const issues = runHealthCheck({ ...files, 'config.yaml': config }, 'local')
+    assert.ok(!issues.some(issue => issue.id === 'ai-relay-prefix'))
+  }
+})
+
 test('Validator detects high-risk cross-field traps and exporter sanitizes secrets cleanly', () => {
   const files = loadRepoConfigFiles()
   const mutated = setYamlValues(files['config.yaml'], [
@@ -147,6 +160,7 @@ test('Validator detects high-risk cross-field traps and exporter sanitizes secre
   assert.ok(envText.includes('RUN_MODE=cron'))
   assert.ok(envText.includes('IMMEDIATE_RUN=false'))
   assert.ok(envText.includes('MCP_PORT=3334'))
+  assert.match(envText, /^# MCP_HTTP_TOKEN=$/m)
   // Non-secret switches remain empty so config.yaml changes take effect immediately
   assert.ok(envText.includes('AI_ANALYSIS_ENABLED=\n'))
   assert.ok(envText.includes('AI_MODEL=\n'))

@@ -52,10 +52,10 @@ const OUTLINE_META: Record<string, OutlineMeta> = {
     descEn: 'Enable, disable, and drag-reorder trending hotlist platforms.',
   },
   'pro-anchor-crawler-network': {
-    titleZh: '抓取间隔与网络代理',
-    titleEn: 'Crawler Timing & Proxy',
-    descZh: '调整请求间隔、超时重试与本地 HTTP 代理地址。',
-    descEn: 'Tune request interval, timeout, retries, and optional local proxy.',
+    titleZh: '爬虫 API 与网络代理',
+    titleEn: 'Crawler API & Proxy',
+    descZh: '自定义热榜 API 地址、请求间隔与本地 HTTP 代理。',
+    descEn: 'Custom hotlist API URL, request interval, and optional local proxy.',
   },
   'pro-anchor-rss': {
     titleZh: 'RSS 订阅源管理',
@@ -64,10 +64,10 @@ const OUTLINE_META: Record<string, OutlineMeta> = {
     descEn: 'Manage RSS / Atom feeds, freshness filter, and per-feed item limits.',
   },
   'pro-anchor-rss-network': {
-    titleZh: 'RSS 网络与并发调优',
-    titleEn: 'RSS Network Tuning',
-    descZh: '配置 RSS 专属代理、请求超时与并发抓取策略。',
-    descEn: 'Configure dedicated RSS proxy, timeouts, and fetch concurrency.',
+    titleZh: 'RSS 超时与代理调优',
+    titleEn: 'RSS Timeout & Proxy',
+    descZh: '配置 RSS 抓取间隔、单源请求超时与专属代理地址。',
+    descEn: 'Configure RSS request spacing, per-feed timeout, and dedicated proxy.',
   },
   'pro-anchor-search': {
     titleZh: '定时联网搜索总开关',
@@ -88,16 +88,16 @@ const OUTLINE_META: Record<string, OutlineMeta> = {
     descEn: 'Manage search topics and global filters in search_queries.txt.',
   },
   'pro-anchor-search-quality': {
-    titleZh: '结果质量过滤',
-    titleEn: 'Result Quality Filter',
-    descZh: '设置单题条数上限、最低相关度分值与允许/屏蔽域名规则。',
-    descEn: 'Set max items per topic, minimum relevance score, and domain rules.',
+    titleZh: '结果质量控制',
+    titleEn: 'Result Quality Control',
+    descZh: '设置每主题条数上限、时效天数、最低质量分与 IM 摘要展示。',
+    descEn: 'Set per-topic item cap, freshness window, min quality score, and IM snippets.',
   },
   'pro-anchor-search-network': {
     titleZh: '去重、权威度与网络',
     titleEn: 'Dedup & Network Tuning',
-    descZh: '调节跨轮去重窗口、来源权威度加权与联网搜索网络参数。',
-    descEn: 'Adjust dedup window, source authority weighting, and network options.',
+    descZh: '调节候选拉取数、跨轮去重天数、来源权威度门槛与网络参数。',
+    descEn: 'Adjust candidate fetch count, dedup window, authority threshold, and network options.',
   },
 
   // 02 Content Filter
@@ -166,8 +166,8 @@ const OUTLINE_META: Record<string, OutlineMeta> = {
   'pro-anchor-ai-analysis-scope': {
     titleZh: '更多分析范围与模式',
     titleEn: 'Analysis Scope & Mode',
-    descZh: '设置独立分析模式、送审条数上限与是否附带完整排名轨迹。',
-    descEn: 'Override analysis mode, item limits, and rank timeline context.',
+    descZh: '设置独立分析模式，以及 RSS / 搜索 / 独立区 / 排名轨迹纳入开关。',
+    descEn: 'Override analysis mode and toggle RSS, search, standalone, and rank timeline context.',
   },
   'pro-anchor-ai-analysis-prompt': {
     titleZh: '分析提示词模板',
@@ -184,8 +184,8 @@ const OUTLINE_META: Record<string, OutlineMeta> = {
   'pro-anchor-ai-translation-prompt': {
     titleZh: '翻译批次与提示词',
     titleEn: 'Translation Batch & Prompt',
-    descZh: '调整单批翻译条数并查看 ai_translation_prompt.txt 模板。',
-    descEn: 'Tune translation batch size and inspect ai_translation_prompt.txt.',
+    descZh: '调整单批翻译条数、批次间隔并查看 ai_translation_prompt.txt 模板。',
+    descEn: 'Tune translation batch size & interval, and inspect ai_translation_prompt.txt.',
   },
 
   // 04 Report & Layout
@@ -256,8 +256,8 @@ const OUTLINE_META: Record<string, OutlineMeta> = {
   'pro-anchor-advanced': {
     titleZh: '开发者调试与内部运维',
     titleEn: 'Developer & Ops Tuning',
-    descZh: '调整消息分片、推送限流、去重与底层调试运维参数。',
-    descEn: 'Tune message batching, rate limits, and advanced ops settings.',
+    descZh: '调整调试日志、单渠道账号上限、分批阈值与版本检查端点。',
+    descEn: 'Tune debug logging, channel account cap, batch limits, and version check URLs.',
   },
 }
 

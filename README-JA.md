@@ -70,7 +70,7 @@
 
 <div align="center">
 
-[主な機能](#features) · [最新リリース](#changelog) · [クイックスタート](#quick-start) · [設定と通知](#configuration) · [MCP と AI](#mcp-clients) · [コミュニティ](#community) · [FAQ](https://trendradar.sandev.cc/ja/faq/)
+[主な機能](#features) · [スポンサー](#sponsors) · [最新リリース](#changelog) · [クイックスタート](#quick-start) · [設定と通知](#configuration) · [MCP と AI](#mcp-clients) · [コミュニティ](#community) · [FAQ](https://trendradar.sandev.cc/ja/faq/)
 
 </div>
 
@@ -112,6 +112,16 @@
 ---
 
 <a id="sponsors"></a>
+
+## 🪄 スポンサー
+
+<!-- sync:sponsors:start -->
+<p align="center">
+<a href="https://trendradar.sandev.cc/ja/sponsors/">スポンサーシップをご検討中ですか？スポンサー・提携の詳細を見る</a>
+</p>
+<!-- sync:sponsors:end -->
+
+---
 
 <a id="changelog"></a>
 
@@ -234,6 +244,18 @@ uv run trendradar-mcp --transport http
 ---
 
 <a id="sanframe"></a>
+
+## 🧩 作者のもうひとつのツール · SanFrame
+
+<!-- sync:sanframe:start -->
+<a href="https://ocr.sandev.cc/en/"><img src="_image/banner-sanframe.webp" alt="SanFrame – クリップボードと資料管理ワークスペース" width="100%"></a>
+
+**ドラッグするだけで、散らばった資料をひとまとめに。** スクリーンショットやコピーしたテキスト、ファイルをローカルに集め、そのままノート・ボード・計画へ整理できます。元の画像もいつでも振り返れ、AI 連携やデバイス間転送も必要に応じて使えます。
+
+**[SanFrame を見る・ダウンロード →](https://ocr.sandev.cc/en/)** · Windows / macOS · 全機能無料 · アカウント不要 · [テレメトリなし](https://ocr.sandev.cc/en/privacy/)
+<!-- sync:sanframe:end -->
+
+---
 
 <a id="community"></a>
 

@@ -70,7 +70,7 @@
 
 <div align="center">
 
-[Özellikler](#features) · [Yenilikler](#changelog) · [Hızlı Başlangıç](#quick-start) · [Yapılandırma](#configuration) · [MCP ve Yapay Zekâ](#mcp-clients) · [Topluluk](#community) · [SSS](https://trendradar.sandev.cc/tr/faq/)
+[Özellikler](#features) · [Sponsorlar](#sponsors) · [Yenilikler](#changelog) · [Hızlı Başlangıç](#quick-start) · [Yapılandırma](#configuration) · [MCP ve Yapay Zekâ](#mcp-clients) · [Topluluk](#community) · [SSS](https://trendradar.sandev.cc/tr/faq/)
 
 </div>
 
@@ -112,6 +112,16 @@ Hafif ve kolay kurulacak şekilde tasarlanan TrendRadar, farklı kaynaklardaki �
 ---
 
 <a id="sponsors"></a>
+
+## 🪄 Sponsorlar
+
+<!-- sync:sponsors:start -->
+<p align="center">
+<a href="https://trendradar.sandev.cc/tr/sponsors/">Sponsor olmak ister misiniz? Sponsorluk ve iş birliği ayrıntılarını görüntüleyin</a>
+</p>
+<!-- sync:sponsors:end -->
+
+---
 
 <a id="changelog"></a>
 
@@ -234,6 +244,18 @@ Uzak HTTP erişimi için `MCP_HTTP_TOKEN` (`Authorization: Bearer <token>`) tan�
 ---
 
 <a id="sanframe"></a>
+
+## 🧩 Yazarın Diğer Aracı · SanFrame
+
+<!-- sync:sanframe:start -->
+<a href="https://ocr.sandev.cc/en/"><img src="_image/banner-sanframe.webp" alt="SanFrame – Pano ve dosya çalışma alanı" width="100%"></a>
+
+**Öğeleri sürükleyip bir araya getirin.** Ekran görüntülerini, kopyalanan metinleri ve dosyaları bilgisayarınızda yerel olarak toplayıp notlara, panolara veya planlara bırakın. Bağlı görsellere istediğiniz zaman dönün; yapay zekâ desteği ve cihazlar arası aktarım isteğe bağlıdır.
+
+**[SanFrame'i keşfedin ve indirin →](https://ocr.sandev.cc/en/)** · Windows / macOS · Tüm özellikler ücretsiz · Hesap gerekmez · [Sıfır telemetri](https://ocr.sandev.cc/en/privacy/)
+<!-- sync:sanframe:end -->
+
+---
 
 <a id="community"></a>
 

@@ -202,9 +202,11 @@
 
 ## 🪄 赞助商
 
+<!-- sync:sponsors:start -->
 <p align="center">
 <a href="https://trendradar.sandev.cc/zh/sponsors/">有意赞助？点击查看赞助与合作详情</a>
 </p>
+<!-- sync:sponsors:end -->
 
 <br>
 
@@ -241,11 +243,13 @@
 
 ### 🧩 作者的另一款工具 · SanFrame
 
+<!-- sync:sanframe:start -->
 <a href="https://ocr.sandev.cc/zh/"><img src="_image/banner-sanframe.webp" alt="访问 SanFrame 官网，了解剪贴板与资料管理工作台" width="100%"></a>
 
 **拖一拖，零碎内容就能成组。** 截图、复制的文字和文件随手收在本机，直接拖进笔记、画板或计划。随时回看关联原图，用完一键归档。还可按需接入 AI、跨设备互传。
 
 **[了解并下载 SanFrame →](https://ocr.sandev.cc/zh/)** · Windows / macOS · 全部功能免费 · 无需账号 · [零遥测](https://ocr.sandev.cc/zh/privacy/)
+<!-- sync:sanframe:end -->
 
 <br>
 

@@ -69,7 +69,7 @@
 
 <div align="center">
 
-[핵심 기능](#features) · [최신 릴리스](#changelog) · [빠른 시작](#quick-start) · [설정 및 알림](#configuration) · [MCP & AI](#mcp-clients) · [커뮤니티](#community) · [FAQ](https://trendradar.sandev.cc/ko/faq/)
+[핵심 기능](#features) · [후원](#sponsors) · [최신 릴리스](#changelog) · [빠른 시작](#quick-start) · [설정 및 알림](#configuration) · [MCP & AI](#mcp-clients) · [커뮤니티](#community) · [FAQ](https://trendradar.sandev.cc/ko/faq/)
 
 </div>
 
@@ -111,6 +111,16 @@
 ---
 
 <a id="sponsors"></a>
+
+## 🪄 후원
+
+<!-- sync:sponsors:start -->
+<p align="center">
+<a href="https://trendradar.sandev.cc/ko/sponsors/">후원에 관심이 있으신가요? 후원 및 협업 안내 보기</a>
+</p>
+<!-- sync:sponsors:end -->
+
+---
 
 <a id="changelog"></a>
 
@@ -233,6 +243,18 @@ uv run trendradar-mcp --transport http
 ---
 
 <a id="sanframe"></a>
+
+## 🧩 제작자의 또 다른 도구 · SanFrame
+
+<!-- sync:sanframe:start -->
+<a href="https://ocr.sandev.cc/en/"><img src="_image/banner-sanframe.webp" alt="SanFrame – 클립보드 및 자료 정리 워크스페이스" width="100%"></a>
+
+**드래그 한 번으로 흩어진 자료를 그룹으로 정리하세요.** 스크린샷, 복사한 텍스트, 파일을 로컬 PC에 모아 두고 노트·보드·계획으로 바로 끌어다 놓을 수 있습니다. 원본 이미지 확인과 원클릭 아카이브를 지원하며, AI 연동과 기기 간 전송은 선택 사항입니다.
+
+**[SanFrame 알아보기 및 다운로드 →](https://ocr.sandev.cc/en/)** · Windows / macOS · 모든 기능 무료 · 계정 불필요 · [텔레메트리 없음](https://ocr.sandev.cc/en/privacy/)
+<!-- sync:sanframe:end -->
+
+---
 
 <a id="community"></a>
 

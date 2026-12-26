@@ -70,7 +70,7 @@ In <strong>30 Sekunden</strong> einsatzbereit — Schluss mit endlosem Scrollen,
 
 <div align="center">
 
-[Funktionen](#features) · [Neuigkeiten](#changelog) · [Schnellstart](#quick-start) · [Konfiguration](#configuration) · [MCP & KI](#mcp-clients) · [Community](#community) · [FAQ](https://trendradar.sandev.cc/de/faq/)
+[Funktionen](#features) · [Sponsoren](#sponsors) · [Neuigkeiten](#changelog) · [Schnellstart](#quick-start) · [Konfiguration](#configuration) · [MCP & KI](#mcp-clients) · [Community](#community) · [FAQ](https://trendradar.sandev.cc/de/faq/)
 
 </div>
 
@@ -112,6 +112,16 @@ Mit dem **[Web-Konfigurationseditor](https://sansan0.github.io/TrendRadar/)** ri
 ---
 
 <a id="sponsors"></a>
+
+## 🪄 Sponsoren
+
+<!-- sync:sponsors:start -->
+<p align="center">
+<a href="https://trendradar.sandev.cc/de/sponsors/">Möchten Sie das Projekt unterstützen? Informationen zu Sponsoring und Partnerschaften</a>
+</p>
+<!-- sync:sponsors:end -->
+
+---
 
 <a id="changelog"></a>
 
@@ -234,6 +244,18 @@ Für entfernten HTTP-Zugriff setzen Sie `MCP_HTTP_TOKEN` (`Authorization: Bearer
 ---
 
 <a id="sanframe"></a>
+
+## 🧩 Ein weiteres Tool des Autors · SanFrame
+
+<!-- sync:sanframe:start -->
+<a href="https://ocr.sandev.cc/en/"><img src="_image/banner-sanframe.webp" alt="SanFrame – Arbeitsbereich für Zwischenablage und Dateien" width="100%"></a>
+
+**Elemente einfach zusammenziehen und gruppieren.** Sammeln Sie Screenshots, kopierte Texte und Dateien lokal auf Ihrem Rechner und ziehen Sie sie direkt in Notizen, Boards oder Pläne. Verknüpfte Bilder bleiben jederzeit abrufbar; KI-Funktionen und Geräteübertragung sind optional.
+
+**[SanFrame entdecken & herunterladen →](https://ocr.sandev.cc/en/)** · Windows / macOS · Alle Funktionen kostenlos · Kein Konto erforderlich · [Keine Telemetrie](https://ocr.sandev.cc/en/privacy/)
+<!-- sync:sanframe:end -->
+
+---
 
 <a id="community"></a>
 

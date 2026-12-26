@@ -70,7 +70,7 @@
 
 <div align="center">
 
-[Возможности](#features) · [Релиз](#changelog) · [Быстрый старт](#quick-start) · [Настройка](#configuration) · [MCP и ИИ](#mcp-clients) · [Сообщество](#community) · [FAQ](https://trendradar.sandev.cc/ru/faq/)
+[Возможности](#features) · [Спонсоры](#sponsors) · [Релиз](#changelog) · [Быстрый старт](#quick-start) · [Настройка](#configuration) · [MCP и ИИ](#mcp-clients) · [Сообщество](#community) · [FAQ](https://trendradar.sandev.cc/ru/faq/)
 
 </div>
 
@@ -112,6 +112,16 @@
 ---
 
 <a id="sponsors"></a>
+
+## 🪄 Спонсоры
+
+<!-- sync:sponsors:start -->
+<p align="center">
+<a href="https://trendradar.sandev.cc/ru/sponsors/">Хотите поддержать проект? Подробнее о спонсорстве и партнёрстве</a>
+</p>
+<!-- sync:sponsors:end -->
+
+---
 
 <a id="changelog"></a>
 
@@ -234,6 +244,18 @@ uv run trendradar-mcp --transport http
 ---
 
 <a id="sanframe"></a>
+
+## 🧩 Ещё один инструмент автора · SanFrame
+
+<!-- sync:sanframe:start -->
+<a href="https://ocr.sandev.cc/en/"><img src="_image/banner-sanframe.webp" alt="SanFrame — рабочее пространство для буфера обмена и файлов" width="100%"></a>
+
+**Группируйте материалы простым перетаскиванием.** Собирайте скриншоты, скопированный текст и файлы локально на компьютере и перетаскивайте их в заметки, доски или планы. Исходные изображения всегда под рукой; ИИ-помощь и передача между устройствами подключаются по желанию.
+
+**[Узнать больше и скачать SanFrame →](https://ocr.sandev.cc/en/)** · Windows / macOS · Все функции бесплатны · Без учётной записи · [Без телеметрии](https://ocr.sandev.cc/en/privacy/)
+<!-- sync:sanframe:end -->
+
+---
 
 <a id="community"></a>
 

@@ -156,9 +156,11 @@ After communication, the author indicated no concerns about server pressure, but
 
 ## 🪄 Sponsors
 
+<!-- sync:sponsors:start -->
 <p align="center">
 <a href="https://trendradar.sandev.cc/en/sponsors/">Interested in sponsoring? View sponsorship and partnership details</a>
 </p>
+<!-- sync:sponsors:end -->
 
 <br>
 
@@ -195,11 +197,13 @@ This contributes to the sustainable maintenance of the project and the growth of
 
 ### 🧩 SanFrame by the creator of TrendRadar
 
+<!-- sync:sanframe:start -->
 <a href="https://ocr.sandev.cc/en/"><img src="_image/banner-sanframe.webp" alt="Visit SanFrame, a workspace for your clipboard and files" width="100%"></a>
 
 **Drag items together to group them.** Collect screenshots, copied text and files on your computer, then drop them into notes, boards or plans. Revisit linked images anytime and archive items in one click. AI assistance and device transfers are optional.
 
 **[Explore and download SanFrame →](https://ocr.sandev.cc/en/)** · Windows / macOS · All features free · No account required · [Zero telemetry](https://ocr.sandev.cc/en/privacy/)
+<!-- sync:sanframe:end -->
 
 <br>
 

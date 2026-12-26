@@ -70,7 +70,7 @@
 
 <div align="center">
 
-[核心功能](#features) · [最新版本](#changelog) · [快速開始](#quick-start) · [設定與通知](#configuration) · [MCP 與 AI](#mcp-clients) · [社群交流](#community) · [常見問題](https://trendradar.sandev.cc/zh-tw/faq/)
+[核心功能](#features) · [贊助商](#sponsors) · [最新版本](#changelog) · [快速開始](#quick-start) · [設定與通知](#configuration) · [MCP 與 AI](#mcp-clients) · [社群交流](#community) · [常見問題](https://trendradar.sandev.cc/zh-tw/faq/)
 
 </div>
 
@@ -112,6 +112,16 @@
 ---
 
 <a id="sponsors"></a>
+
+## 🪄 贊助商
+
+<!-- sync:sponsors:start -->
+<p align="center">
+<a href="https://trendradar.sandev.cc/zh-tw/sponsors/">有意贊助？點擊查看贊助與合作詳情</a>
+</p>
+<!-- sync:sponsors:end -->
+
+---
 
 <a id="changelog"></a>
 
@@ -234,6 +244,18 @@ uv run trendradar-mcp --transport http
 ---
 
 <a id="sanframe"></a>
+
+## 🧩 作者的另一款工具 · SanFrame
+
+<!-- sync:sanframe:start -->
+<a href="https://ocr.sandev.cc/zh/"><img src="_image/banner-sanframe.webp" alt="造訪 SanFrame 官網，了解剪貼簿與資料管理工作台" width="100%"></a>
+
+**拖一拖，零碎內容就能成組。** 截圖、複製的文字和檔案隨手收在本機，直接拖進筆記、畫板或計畫。隨時回看關聯原圖，用完一鍵歸檔。還可依需求接入 AI、跨裝置互傳。
+
+**[了解並下載 SanFrame →](https://ocr.sandev.cc/zh/)** · Windows / macOS · 全部功能免費 · 無需帳號 · [零遙測](https://ocr.sandev.cc/zh/privacy/)
+<!-- sync:sanframe:end -->
+
+---
 
 <a id="community"></a>
 

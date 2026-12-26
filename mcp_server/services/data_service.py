@@ -132,16 +132,18 @@ class DataService:
         target_date: datetime,
         platforms: Optional[List[str]] = None,
         limit: int = 50,
-        include_url: bool = False
+        include_url: bool = False,
+        end_date: Optional[datetime] = None
     ) -> List[Dict]:
         """
-        按指定日期获取新闻
+        按指定日期或日期范围获取新闻
 
         Args:
-            target_date: 目标日期
+            target_date: 目标日期（或范围开始日期）
             platforms: 平台ID列表,None表示所有平台
             limit: 返回条数限制
             include_url: 是否包含URL链接,默认False(节省token)
+            end_date: 可选的结束日期，指定且晚于 target_date 时按日期范围查询
 
         Returns:
             新闻列表
@@ -157,21 +159,74 @@ class DataService:
             ...     limit=20
             ... )
         """
+        start_str = target_date.strftime("%Y-%m-%d")
+        is_range = end_date is not None and end_date.date() > target_date.date()
+        end_str = end_date.strftime("%Y-%m-%d") if is_range else start_str
+
         # 尝试从缓存获取
-        date_str = target_date.strftime("%Y-%m-%d")
-        cache_key = f"news_by_date:{date_str}:{','.join(platforms or [])}:{limit}:{include_url}"
+        cache_date_key = f"{start_str}:{end_str}" if is_range else start_str
+        cache_key = f"news_by_date:{cache_date_key}:{','.join(platforms or [])}:{limit}:{include_url}"
         cached = self.cache.get(cache_key, ttl=900)  # 15分钟缓存
         if cached:
             return cached
 
-        # 读取指定日期的数据
-        all_titles, id_to_name, timestamps = self.parser.read_all_titles_for_date(
-            date=target_date,
-            platform_ids=platforms
-        )
-
-        # 转换为新闻列表
         news_list = []
+
+        if not is_range:
+            # 读取指定单日的数据
+            all_titles, id_to_name, timestamps = self.parser.read_all_titles_for_date(
+                date=target_date,
+                platform_ids=platforms
+            )
+            self._append_news_items(news_list, all_titles, id_to_name, start_str, include_url)
+        else:
+            # 遍历日期范围，跳过没有数据的日期
+            found_any_day = False
+            current_date = target_date
+            while current_date.date() <= end_date.date():
+                try:
+                    all_titles, id_to_name, _ = self.parser.read_all_titles_for_date(
+                        date=current_date,
+                        platform_ids=platforms
+                    )
+                    found_any_day = True
+                    self._append_news_items(
+                        news_list,
+                        all_titles,
+                        id_to_name,
+                        current_date.strftime("%Y-%m-%d"),
+                        include_url
+                    )
+                except DataNotFoundError:
+                    pass
+                current_date += timedelta(days=1)
+
+            if not found_any_day:
+                raise DataNotFoundError(
+                    f"未找到 {start_str} 至 {end_str} 的 news 数据",
+                    suggestion="请先运行爬虫或检查日期范围是否正确"
+                )
+
+        # 按排名排序
+        news_list.sort(key=lambda x: x["rank"])
+
+        # 限制返回数量
+        result = news_list[:limit]
+
+        # 缓存结果(历史数据缓存更久)
+        self.cache.set(cache_key, result)
+
+        return result
+
+    @staticmethod
+    def _append_news_items(
+        news_list: List[Dict],
+        all_titles: Dict,
+        id_to_name: Dict,
+        date_str: str,
+        include_url: bool
+    ) -> None:
+        """将单日解析出的标题数据转换为新闻条目并追加到列表"""
         for platform_id, titles in all_titles.items():
             platform_name = id_to_name.get(platform_id, platform_id)
 
@@ -195,17 +250,6 @@ class DataService:
                     news_item["mobileUrl"] = info.get("mobileUrl", "")
 
                 news_list.append(news_item)
-
-        # 按排名排序
-        news_list.sort(key=lambda x: x["rank"])
-
-        # 限制返回数量
-        result = news_list[:limit]
-
-        # 缓存结果(历史数据缓存更久)
-        self.cache.set(cache_key, result)
-
-        return result
 
     def search_news_by_keyword(
         self,

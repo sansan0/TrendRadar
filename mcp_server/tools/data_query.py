@@ -4,9 +4,11 @@
 实现P0核心的数据查询工具。
 """
 
+from datetime import datetime
 from typing import Dict, List, Optional, Union
 
 from ..services.data_service import DataService
+from ..utils.date_parser import DateParser
 from ..utils.validators import (
     validate_platforms,
     validate_limit,
@@ -275,34 +277,57 @@ class DataQueryTools:
             # 规范化 date_range（处理 JSON 字符串序列化问题）
             date_range = normalize_date_range(date_range)
 
-            # 处理 date_range：支持字符串或对象
+            # 解析为 (start_date, end_date)：支持范围对象、范围自然语言表达式及单日查询
             if isinstance(date_range, dict):
-                # 范围对象，取 start 日期
-                date_str = date_range.get('start', '今天')
+                start_date, end_date = validate_date_range(date_range)
             else:
-                date_str = date_range
-            target_date = validate_date_query(date_str)
+                try:
+                    resolved = DateParser.resolve_date_range_expression(date_range)
+                    dr = resolved["date_range"]
+                    start_date = datetime.strptime(dr["start"], "%Y-%m-%d")
+                    end_date = datetime.strptime(dr["end"], "%Y-%m-%d")
+                except InvalidParameterError:
+                    target_date = validate_date_query(date_range)
+                    start_date = end_date = target_date
+
             platforms = validate_platforms(platforms)
             limit = validate_limit(limit, default=50)
 
+            is_range = start_date.date() != end_date.date()
+
             # 获取数据
             news_list = self.data_service.get_news_by_date(
-                target_date=target_date,
+                target_date=start_date,
                 platforms=platforms,
                 limit=limit,
-                include_url=include_url
+                include_url=include_url,
+                end_date=end_date if is_range else None
             )
+
+            start_str = start_date.strftime("%Y-%m-%d")
+            end_str = end_date.strftime("%Y-%m-%d")
+            if is_range:
+                summary = {
+                    "description": f"按日期范围查询的新闻（{start_str} 至 {end_str}）",
+                    "total": len(news_list),
+                    "returned": len(news_list),
+                    "date": f"{start_str} 至 {end_str}",
+                    "date_range": {"start": start_str, "end": end_str},
+                    "platforms": platforms or "全部平台"
+                }
+            else:
+                summary = {
+                    "description": f"按日期查询的新闻（{start_str}）",
+                    "total": len(news_list),
+                    "returned": len(news_list),
+                    "date": start_str,
+                    "date_range": date_range,
+                    "platforms": platforms or "全部平台"
+                }
 
             return {
                 "success": True,
-                "summary": {
-                    "description": f"按日期查询的新闻（{target_date.strftime('%Y-%m-%d')}）",
-                    "total": len(news_list),
-                    "returned": len(news_list),
-                    "date": target_date.strftime("%Y-%m-%d"),
-                    "date_range": date_range,
-                    "platforms": platforms or "全部平台"
-                },
+                "summary": summary,
                 "data": news_list
             }
 

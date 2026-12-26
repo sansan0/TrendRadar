@@ -4,6 +4,7 @@
 实现P0核心的数据查询工具。
 """
 
+from datetime import timedelta
 from typing import Dict, List, Optional, Union
 
 from ..services.data_service import DataService
@@ -20,7 +21,7 @@ from ..utils.validators import (
     _parse_string_to_int,
     _parse_string_to_bool,
 )
-from ..utils.errors import MCPError, InvalidParameterError
+from ..utils.errors import MCPError, InvalidParameterError, DataNotFoundError
 
 
 class DataQueryTools:
@@ -245,6 +246,7 @@ class DataQueryTools:
         Args:
             date_range: 日期范围（可选，默认"今天"），支持：
                 - 范围对象：{"start": "2025-01-01", "end": "2025-01-07"}
+                - 范围表达式：本周、最近7天
                 - 相对日期：今天、昨天、前天、3天前
                 - 单日字符串：2025-10-10
             platforms: 平台ID列表，如 ['zhihu', 'weibo']
@@ -275,35 +277,70 @@ class DataQueryTools:
             # 规范化 date_range（处理 JSON 字符串序列化问题）
             date_range = normalize_date_range(date_range)
 
-            # 处理 date_range：支持字符串或对象
+            # 解析为 (start, end)：范围对象与 "本周"/"最近7天" 等范围
+            # 表达式走 validate_date_range；"昨天"/"上周一"/"3天前" 等
+            # 单日自然语言它不认识，回退到 validate_date_query。
             if isinstance(date_range, dict):
-                # 范围对象，取 start 日期
-                date_str = date_range.get('start', '今天')
+                # 只给 start 时按单日处理（兼容旧行为）
+                if date_range.get('start') and not date_range.get('end'):
+                    date_range = {**date_range, 'end': date_range['start']}
+                start_date, end_date = validate_date_range(date_range)
             else:
-                date_str = date_range
-            target_date = validate_date_query(date_str)
+                try:
+                    start_date, end_date = validate_date_range(date_range)
+                except InvalidParameterError:
+                    start_date = end_date = validate_date_query(date_range)
             platforms = validate_platforms(platforms)
             limit = validate_limit(limit, default=50)
 
-            # 获取数据
-            news_list = self.data_service.get_news_by_date(
-                target_date=target_date,
-                platforms=platforms,
-                limit=limit,
-                include_url=include_url
-            )
+            # 逐日查询并合并；范围内某天没有数据文件时跳过该天
+            # （与 search_news_by_keyword 一致），全部缺失才报错。
+            # limit 是合并后的总上限。
+            news_list = []
+            missing_dates = []
+            current_date = start_date
+            while current_date <= end_date and len(news_list) < limit:
+                try:
+                    day_news = self.data_service.get_news_by_date(
+                        target_date=current_date,
+                        platforms=platforms,
+                        limit=limit - len(news_list),
+                        include_url=include_url
+                    )
+                    news_list.extend(day_news)
+                except DataNotFoundError:
+                    missing_dates.append(current_date.strftime("%Y-%m-%d"))
+                current_date += timedelta(days=1)
+
+            if not news_list and missing_dates:
+                raise DataNotFoundError(
+                    f"未找到 {start_date.strftime('%Y-%m-%d')} 至 "
+                    f"{end_date.strftime('%Y-%m-%d')} 的 news 数据",
+                    suggestion="请先运行爬虫或检查日期是否正确"
+                )
+
+            if start_date == end_date:
+                description = f"按日期查询的新闻（{start_date.strftime('%Y-%m-%d')}）"
+            else:
+                description = (
+                    f"按日期查询的新闻（{start_date.strftime('%Y-%m-%d')} 至 "
+                    f"{end_date.strftime('%Y-%m-%d')}）"
+                )
 
             return {
                 "success": True,
                 "summary": {
-                    "description": f"按日期查询的新闻（{target_date.strftime('%Y-%m-%d')}）",
+                    "description": description,
                     "total": len(news_list),
                     "returned": len(news_list),
-                    "date": target_date.strftime("%Y-%m-%d"),
+                    "date": start_date.strftime("%Y-%m-%d"),
+                    "start_date": start_date.strftime("%Y-%m-%d"),
+                    "end_date": end_date.strftime("%Y-%m-%d"),
+                    "missing_dates": missing_dates,
                     "date_range": date_range,
                     "platforms": platforms or "全部平台"
                 },
-                "data": news_list
+                "data": news_list[:limit]
             }
 
         except MCPError as e:

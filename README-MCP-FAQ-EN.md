@@ -1,12 +1,22 @@
+<!-- sync:lang-bar:start -->
 <div align="center">
 
-**[中文](README-MCP-FAQ.md)** | **English**
+[简体中文](README-MCP-FAQ.md) | [繁體中文](README-MCP-FAQ-ZH-TW.md) | English | [한국어](README-MCP-FAQ-KO.md) | [日本語](README-MCP-FAQ-JA.md) | [Türkçe](README-MCP-FAQ-TR.md) | [Русский](README-MCP-FAQ-RU.md) | [Deutsch](README-MCP-FAQ-DE.md)
 
 </div>
+<!-- sync:lang-bar:end -->
 
-# TrendRadar MCP Tool Usage Q&A
+# TrendRadar MCP FAQ
 
-> AI Query Guide - How to Use News Trend Analysis Tools Through Natural Conversation (v3.1.7)
+<!-- sync:mcp-faq-version:start -->
+> MCP Server **v5.0.0** · 31 tools · 5 resources · [Client setup and remote access](README-EN.md#mcp-clients)
+<!-- sync:mcp-faq-version:end -->
+
+## First connection
+
+1. Run `uv sync --locked` in the project root. For stdio, have the client start `uv run trendradar-mcp --transport stdio` there. If it starts in another directory, use the absolute path in the README example.
+2. For Streamable HTTP, start `uv run trendradar-mcp --transport http` and connect to `http://127.0.0.1:3333/mcp`. An empty `MCP_HTTP_TOKEN` disables authentication. After setting it, restart the server and send `Authorization: Bearer <token>` on every request. For remote access, follow the HTTPS proxy instructions and verify that requests without a token return `401`, or use an SSH tunnel. The token does not affect stdio.
+3. Try “Which dates are available locally? Use `search_news` to find five AI headlines from January 1, 2026 with links.” The repository includes hotlist and RSS samples from 2025-12-30 through 2026-01-04. Enter the prompts in chat. The function-style examples show the corresponding MCP tools and arguments.
 
 ---
 
@@ -14,65 +24,61 @@
 
 | Category | Tool Name | Description |
 |:--------:|-----------|-------------|
-| **Date** | `resolve_date_range` | Parse "this week", "last 7 days" to standard dates |
-| **Query** | `get_latest_news` | Get the latest batch of trending news |
-| | `get_news_by_date` | Query historical news by date range |
-| | `get_trending_topics` | Get trending topics statistics (auto-extract supported) |
-| **RSS** | `get_latest_rss` | Get latest RSS subscription content |
-| | `search_rss` | Search keywords in RSS data |
-| | `get_rss_feeds_status` | View RSS feed config and data status |
-| **Search** | `search_news` | Unified search (keyword/fuzzy/entity, RSS optional) |
-| | `find_related_news` | Find news similar to a given title |
-| **Analysis** | `analyze_topic_trend` | Topic trend analysis (hotness/lifecycle/viral/predict) |
-| | `analyze_data_insights` | Data insights (platform compare/activity/co-occurrence) |
-| | `analyze_sentiment` | News sentiment analysis |
-| | `aggregate_news` | Cross-platform news aggregation & dedup |
-| | `compare_periods` | Period comparison (week-over-week/month-over-month) |
-| | `generate_summary_report` | Generate daily/weekly summary reports |
-| **System** | `get_current_config` | Get current system configuration |
-| | `get_system_status` | Get system running status |
-| | `check_version` | Check version updates (TrendRadar + MCP Server) |
-| | `trigger_crawl` | Manually trigger a crawl task |
-| **Storage** | `sync_from_remote` | Pull data from remote storage to local |
-| | `get_storage_status` | Get storage config and status |
-| | `list_available_dates` | List available dates (local/remote) |
-| **Article** | `read_article` | Read single article content (Markdown format) |
-| | `read_articles_batch` | Batch read multiple articles (max 5) |
-| **Notification** | `get_notification_channels` | Get all configured notification channels and their status |
-| | `send_notification` | Send messages to configured notification channels (auto format conversion) |
+| **Date** | [`resolve_date_range`](#resolve_date_range) | Parse "this week", "last 7 days" to standard dates |
+| **Query** | [`get_latest_news`](#get_latest_news) | Read today's locally stored hotlists |
+| | [`get_news_by_date`](#get_news_by_date) | Read archived news for one day |
+| | [`get_trending_topics`](#get_trending_topics) | Get trending topics statistics (auto-extract supported) |
+| **RSS** | [`get_latest_rss`](#get_latest_rss) | Get latest RSS subscription content |
+| | [`search_rss`](#search_rss) | Search keywords in RSS data |
+| | [`get_rss_feeds_status`](#get_rss_feeds_status) | Check RSS archive dates and today's feed counts |
+| [Web search](#web) | [`get_web_search_status`](#get_web_search_status) | Check topics, archive dates and today's counts |
+| | [`get_latest_web_search`](#get_latest_web_search) | Read stored web search results |
+| | [`search_web_history`](#search_web_history) | Search the local web archive by keyword |
+| | [`live_web_search`](#live_web_search) | Run a live provider search that may incur charges |
+| **Search** | [`search_news`](#search_news) | Unified search (keyword/fuzzy/entity, RSS optional) |
+| | [`find_related_news`](#find_related_news) | Find news similar to a given title |
+| **Analysis** | [`analyze_topic_trend`](#analyze_topic_trend) | Topic trend analysis (hotness/lifecycle/viral/predict) |
+| | [`analyze_data_insights`](#analyze_data_insights) | Data insights (platform compare/activity/co-occurrence) |
+| | [`analyze_sentiment`](#analyze_sentiment) | Prepare deduplicated headlines and a prompt for the client model |
+| | [`aggregate_news`](#aggregate_news) | Cross-platform news aggregation & dedup |
+| | [`compare_periods`](#compare_periods) | Period comparison (week-over-week/month-over-month) |
+| | [`generate_summary_report`](#generate_summary_report) | Generate daily/weekly summary reports |
+| **System** | [`get_current_config`](#get_current_config) | Get current system configuration |
+| | [`get_system_status`](#get_system_status) | Get system running status |
+| | [`check_version`](#check_version) | Check version updates (TrendRadar + MCP Server) |
+| | [`trigger_crawl`](#trigger_crawl) | Fetch hotlists and attempt to save them to SQLite |
+| **Storage** | [`sync_from_remote`](#sync_from_remote) | Pull data from remote storage to local |
+| | [`get_storage_status`](#get_storage_status) | Get storage config and status |
+| | [`list_available_dates`](#list_available_dates) | List available dates (local/remote) |
+| **Article** | [`read_article`](#read_article) | Read single article content (Markdown format) |
+| | [`read_articles_batch`](#read_articles_batch) | Batch read multiple articles (max 5) |
+| **Notification** | [`get_notification_channels`](#get_notification_channels) | Get all configured notification channels and their status |
+| | [`get_channel_format_guide`](#get_channel_format_guide) | Check supported formatting and limits by channel |
+| | [`send_notification`](#send_notification) | Send messages to configured notification channels (auto format conversion) |
 
----
+<a id="resources"></a>
 
-## ⚙️ Default Settings Explanation (Important!)
+## Resources
 
-The following optimization strategies are adopted by default, mainly to save AI token consumption:
+If your client hides resources or v5.0.0 returns an empty platform or keyword list, use the tools in the last column to check.
 
-| Default Setting | Description | How to Adjust |
-| -------------- | --------------------------------------- | ------------------------------------- |
-| **Result Limit** | Default returns 50 news items | Say "return top 10" or "give me 100 items" in conversation |
-| **Time Range** | Default queries today's data | Say "query yesterday", "last week" or "Jan 1 to 7" |
-| **URL Links** | Default no links (saves ~160 tokens/item) | Say "need links" or "include URLs" |
-| **Keyword List** | Default does not use frequency_words.txt to filter news | Only used when calling "trending topics" tool |
+| URI | Contents | Related tool |
+| --- | --- | --- |
+| `config://platforms` | Enabled platform IDs | `get_current_config(section="crawler")` |
+| `config://rss-feeds` | Today's RSS feed counts | `get_rss_feeds_status()` |
+| `data://available-dates` | Local archive dates | `list_available_dates(source="local")` |
+| `config://keywords` | Keyword groups | `get_current_config(section="keywords")` |
+| `config://search-queries` | Configured web search topics | `get_web_search_status()` |
 
-**⚠️ Important:** The choice of AI model directly affects the tool call effectiveness. The smarter the AI, the more accurate the calls. When you remove the above restrictions, for example, from querying today to querying a week, first you need to have a week's data locally, and secondly, token consumption may multiply.
+## ⚙️ Query defaults
 
-**💡 Tip:** This project provides a dedicated date parsing tool that can accurately parse natural language date expressions like "last 7 days", "this week", ensuring all AI models get consistent date ranges. See Q18 below for details.
+Most hotlist queries default to 50 items. Ask for links with `include_url=True`. RSS and web archives include links by default. Use `include_summary=True` for longer summaries. Time windows vary by tool. For a range, resolve the dates with Q18 and check archive coverage with Q17.
 
+Local archive queries require no model key on the MCP server. Select a model that supports tool calls in your client. Configure client model credentials, MCP HTTP authentication and web search credentials separately.
 
 ## 💰 AI Models
 
-Below I use the **[SiliconFlow](https://cloud.siliconflow.cn)** platform as an example, which has many large models to choose from. During the development and testing of this project, I used this platform for many functional tests and validations.
-
-### 📊 Registration Method Comparison
-
-| Registration Method | Direct Registration Without Referral | Registration With Referral Link |
-|:-------:|:-------:|:-----------------:|
-| Registration Link | [siliconflow.cn](https://cloud.siliconflow.cn) | [Referral Link](https://cloud.siliconflow.cn/i/fqnyVaIU) |
-| Free Quota | 0 tokens | **20 million tokens** (≈$2) |
-| Extra Benefits | ❌ | ✅ Referrer also gets 20 million tokens |
-
-> 💡 **Tip**: The above gift quota should allow for **200+ queries**
-
+For example, you can use SiliconFlow in [Cherry Studio (Chinese guide)](README-Cherry-Studio.md). Register [directly](https://cloud.siliconflow.cn) or [by invitation](https://cloud.siliconflow.cn/i/fqnyVaIU). The referrer may also receive a bonus. Check the provider for current terms.
 
 ### 🚀 Quick Start
 
@@ -91,20 +97,17 @@ Below I use the **[SiliconFlow](https://cloud.siliconflow.cn)** platform as an e
 4. Paste the copied key into the **[API Key]** input box
 5. Ensure the checkbox in the top right corner shows **green** when enabled ✅
 
----
-
-### ✨ Configuration Complete!
-
-Now you can start using this project and enjoy stable and fast AI services!
-
-After testing one query, please immediately check the [SiliconFlow Billing](https://cloud.siliconflow.cn/me/bills) to see the consumption and have an estimate in mind.
-
+Start with a small query and review [your usage](https://cloud.siliconflow.cn/me/bills).
 
 ---
 
 ## Basic Queries
 
+<a id="get_latest_news"></a>
+
 ### Q1: How to view the latest news?
+
+`get_latest_news(platforms=["zhihu", "weibo"], limit=10, include_url=True)`
 
 **You can ask like this:**
 
@@ -115,7 +118,7 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 **Tool return behavior:**
 
-- Tool returns the latest 50 news items from all platforms
+- By default, this reads up to 50 items from today’s local archive across all platforms. If there is no data for today, choose an archive date as in Q2.
 - Does not include URL links by default (saves tokens)
 
 **AI display behavior (Important):**
@@ -133,26 +136,32 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 ---
 
+<a id="get_news_by_date"></a>
+
 ### Q2: How to query news from a specific date?
+
+`get_news_by_date(date_range="yesterday", limit=5, include_url=True)`
+
+Choose today or a date no more than 365 days ago. Check availability with Q17. For older archives, use the keyword search in Q4.
 
 **You can ask like this:**
 
 - "Query yesterday's news"
 - "Check Zhihu news from 3 days ago"
-- "What news was there on 2025-10-10"
+- "What news was there on 2026-12-01"
 - "News from last Monday"
-- "Show me the latest news" (automatically queries today)
+- "Show me five headlines from yesterday with links"
 
 **Supported date formats:**
 
 - Relative dates: today, yesterday, day before yesterday, 3 days ago
 - Days of week: last Monday, this Wednesday
-- Absolute dates: 2025-10-10, October 10
+- Absolute dates: 2026-12-01
 
 **Tool return behavior:**
 
 - Automatically queries today when date not specified (saves tokens)
-- Tool returns 50 news items from all platforms
+- Returns up to 50 items by default. When passed a range, this tool reads only the `start` day. Use `search_news` for multi-day searches or query each date separately.
 - Does not include URL links by default
 
 **AI display behavior (Important):**
@@ -162,7 +171,11 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 ---
 
+<a id="get_trending_topics"></a>
+
 ### Q3: How to view trending topic statistics?
+
+`get_trending_topics(extract_mode="auto_extract", top_n=20)`
 
 **You can ask like this:**
 
@@ -177,11 +190,58 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 | **Preset keywords** | Count preset followed words (based on config file, default) | "How many times did my followed words appear" |
 | **Auto extract** | Auto-extract high-frequency words from news titles (no preset needed) | "Auto-analyze hot topics" |
 
+The defaults are `top_n=10` and `extract_mode="keywords"`, using `config/frequency_words.txt`. In v5.0.0 both `current` and `daily` process the same stored data for today.
+
+---
+
+## Search and Retrieval
+
+<a id="search_news"></a>
+
+### Q4: How to search for news containing specific keywords?
+
+`search_news(query="AI", date_range={"start":"2025-12-30","end":"2026-01-04"}, sort_by="weight", include_url=True)`
+
+**You can ask like this:**
+
+- "Search for news containing 'artificial intelligence'"
+- "Find reports about 'Tesla price cut'"
+- "Search for news about Musk, return top 20"
+- "Find news about 'iPhone 16' in the last 7 days"
+- "Find news about 'Tesla' from January 1 to 7, 2025"
+- "Find the link to the news 'iPhone 16 release'"
+
+**Tool return behavior:**
+
+- `search_mode` supports `keyword` (default), `fuzzy` (default `threshold=0.6`) and `entity`.
+- Without a date, this searches the most recent day in the local hotlist archive.
+- `sort_by` accepts `relevance` (default), `weight` and `date`.
+- Returns up to 50 hotlist items by default.
+- Does not include URL links by default
+
+**AI display behavior (Important):**
+
+- ⚠️ **AI usually auto-summarizes**, only showing partial search results
+- ✅ If you want to see all, need to explicitly request: "show all search results"
+
+**Can be adjusted:**
+
+- Specify time range:
+  - Relative way: "search last week" (AI automatically calculates dates)
+  - Absolute dates: "search from January 1 to 7, 2025"
+- Specify platform: like "only search Zhihu"
+- Adjust sorting: like "sort by weight"
+- Include links: like "need links"
+
 ---
 
 ## RSS Feed Queries
 
+<a id="get_latest_rss"></a>
+
 ### Q4.1: How to view latest RSS feed content?
+
+`get_latest_rss(days=3, limit=20, include_summary=True)`
 
 **You can ask like this:**
 
@@ -214,7 +274,11 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 ---
 
+<a id="search_rss"></a>
+
 ### Q4.2: How to search content in RSS feeds?
+
+`search_rss(keyword="Python", days=14, include_summary=True)`
 
 **You can ask like this:**
 
@@ -224,7 +288,7 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 **Tool return behavior:**
 
-- Searches RSS item titles using keywords
+- Matches keywords in RSS titles or summaries
 - Default searches last 7 days of data
 - Tool returns up to 50 results
 
@@ -236,7 +300,11 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 ---
 
+<a id="get_rss_feeds_status"></a>
+
 ### Q4.3: How to view RSS feed status?
+
+`get_rss_feeds_status()`
 
 **You can ask like this:**
 
@@ -255,44 +323,9 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 ---
 
-## Search and Retrieval
-
-### Q4: How to search for news containing specific keywords?
-
-**You can ask like this:**
-
-- "Search for news containing 'artificial intelligence'"
-- "Find reports about 'Tesla price cut'"
-- "Search for news about Musk, return top 20"
-- "Find news about 'iPhone 16' in the last 7 days"
-- "Find news about 'Tesla' from January 1 to 7, 2025"
-- "Find the link to the news 'iPhone 16 release'"
-
-**Tool return behavior:**
-
-- Uses keyword mode search
-- Default searches today's data
-- AI automatically converts relative time like "last 7 days", "last week" to specific date ranges
-- Tool returns up to 50 results
-- Does not include URL links by default
-
-**AI display behavior (Important):**
-
-- ⚠️ **AI usually auto-summarizes**, only showing partial search results
-- ✅ If you want to see all, need to explicitly request: "show all search results"
-
-**Can be adjusted:**
-
-- Specify time range:
-  - Relative way: "search last week" (AI automatically calculates dates)
-  - Absolute dates: "search from January 1 to 7, 2025"
-- Specify platform: like "only search Zhihu"
-- Adjust sorting: like "sort by weight"
-- Include links: like "need links"
-
----
-
 ### Q4.4: How to search both hot news and RSS content simultaneously?
+
+`search_news(query="AI", include_rss=True, rss_limit=10)`
 
 **You can ask like this:**
 
@@ -306,6 +339,7 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 - Hot news sorted by rank/relevance, RSS sorted by publish time
 - RSS results do not affect hot news ranking display
 - Default returns 50 hot news + 20 RSS items
+- If there are no hotlist matches, the tool may return early. Try `search_rss` separately to check the feeds.
 
 **Can be adjusted:**
 
@@ -315,7 +349,53 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 ---
 
+<a id="web"></a>
+
+## Web search
+
+<a id="get_web_search_status"></a>
+
+### Q4.5 · Which searches are configured and how many results did each collect today?
+
+`get_web_search_status()`
+
+Check the topics in `config/search_queries.txt`, today's counts and available archive dates. Use `get_current_config(section="web_search")` to check the provider and key status without revealing the key.
+
+<a id="get_latest_web_search"></a>
+
+### Q4.6 · Show ten saved results from the last three days with full summaries.
+
+`get_latest_web_search(days=3, limit=10, include_summary=True)`
+
+Reads `output/search/{date}.db` and deduplicates URLs across days. By default it returns up to 50 results for today with snippets. Filter by topic ID or name with `topics`.
+
+<a id="search_web_history"></a>
+
+### Q4.7 · Find ten results about Python in the last 14 days of archived web searches only.
+
+`search_web_history(keyword="Python", days=14, limit=10)`
+
+Matches titles, snippets and summaries. The default is up to 50 results over seven days. Both archive tools accept `days` (1–30), `limit` (1–500), `topics` and `include_summary` and require no search API calls.
+
+<a id="live_web_search"></a>
+
+### Q4.8 · Search python.org now for releases in the last 30 days. Show up to five with a score of at least 0.5.
+
+`live_web_search(query="Python release site:python.org", count=5, freshness_days=30, min_score=0.5)`
+
+The provider receives the query and may charge for it. Results are not automatically archived. `count` defaults to 10 (1–50), `freshness_days` to 7 (0–365, 0 removes the time filter). `min_score` accepts 0–1 and `min_authority` accepts −1 to 4 (−1 disables the filter). `need_content=True` requests page text.
+
+> The default provider is DeepSeek. For `API_KEY_MISSING`, check that the MCP process receives `WEB_SEARCH_API_KEY` or `DEEPSEEK_API_KEY`. With a DeepSeek model, it can reuse `AI_API_KEY`. The supplied Compose file passes only `TZ` and `MCP_HTTP_TOKEN` to the MCP container. Map search, storage and notification variables separately to `trendradar-mcp`. Keep credentials on the server, out of chat and Git.
+
+---
+
+## Related stories
+
+<a id="find_related_news"></a>
+
 ### Q5: How to find related news?
+
+`find_related_news(reference_title="OpenAI", threshold=0.5, include_url=True)`
 
 **You can ask like this:**
 
@@ -354,7 +434,11 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 ## Trend Analysis
 
+<a id="analyze_topic_trend"></a>
+
 ### Q6: How to analyze topic heat trends?
+
+`analyze_topic_trend(topic="AI", analysis_type="trend", granularity="day")`
 
 **You can ask like this:**
 
@@ -375,15 +459,18 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 **Tool return behavior:**
 
-- AI automatically converts relative time like "last week" to specific date ranges
-- Default analyzes last 7 days of data
-- Statistics by day granularity
+- `trend` and `lifecycle` default to the last seven days. `trend` supports daily granularity only.
+- `viral` and `predict` require a `topic` argument but scan topics globally. Treat predictions as estimates.
 
 ---
 
 ## Data Insights
 
+<a id="analyze_data_insights"></a>
+
 ### Q7: How to compare different platforms' attention to topics?
+
+`analyze_data_insights(insight_type="platform_compare", topic="AI")`
 
 **You can ask like this:**
 
@@ -404,12 +491,17 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 - Default uses platform compare mode
 - Analyzes today's data
 - Keyword co-occurrence minimum frequency 3 times
+- Other values of `insight_type` are `platform_activity` and `keyword_cooccur`. The latter defaults to 20 results.
 
 ---
 
 ## Sentiment Analysis
 
+<a id="analyze_sentiment"></a>
+
 ### Q8: How to analyze news sentiment?
+
+`analyze_sentiment(topic="AI", limit=20, include_url=True)`
 
 **You can ask like this:**
 
@@ -439,7 +531,11 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 ---
 
+<a id="aggregate_news"></a>
+
 ### Q9: How to get deduplicated cross-platform news?
+
+`aggregate_news(similarity_threshold=0.8, limit=20)`
 
 **You can ask like this:**
 
@@ -475,7 +571,11 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 
 ---
 
+<a id="generate_summary_report"></a>
+
 ### Q10: How to generate daily or weekly hotspot summaries?
+
+`generate_summary_report(report_type="weekly")`
 
 **You can ask like this:**
 
@@ -486,11 +586,15 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 **Report types:**
 
 - Daily summary: Summarizes the day's hotspot news
-- Weekly summary: Summarizes a week's hotspot trends
+- Weekly summaries cover today and the six preceding days by default. Supply `date_range` for a custom period.
 
 ---
 
+<a id="compare_periods"></a>
+
 ### Q11: How to compare hotspot changes across different periods?
+
+`compare_periods(period1="yesterday", period2="today", compare_type="topic_shift")`
 
 **You can ask like this:**
 
@@ -507,18 +611,17 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 | **Topic shift** | Rising topics, falling topics, newly appeared topics | Analyze hotspot migration |
 | **Platform activity** | News count change by platform | Understand platform dynamics |
 
-**Time period presets:**
-
-- Today / Yesterday
-- This week / Last week
-- This month / Last month
-- Or use custom date range
+Use `period1` as the baseline. Choose `overview`, `topic_shift` or `platform_activity` for `compare_type`. Here, `last_week` and `last_month` mean the 7 or 30 days ending yesterday. For calendar weeks or months, resolve each period with Q18 and pass the resulting `date_range` objects to `period1` and `period2`.
 
 ---
 
 ## System Management
 
+<a id="get_current_config"></a>
+
 ### Q12: How to view system configuration?
+
+`get_current_config(section="web_search")`
 
 **You can ask like this:**
 
@@ -527,34 +630,37 @@ After testing one query, please immediately check the [SiliconFlow Billing](http
 - "What platforms are available?"
 - "What's the current weight configuration?"
 
-**Can query:**
-
-- Available platform list
-- Crawler configuration (request interval, timeout settings)
-- Weight configuration (ranking weight, frequency weight)
-- Notification configuration (Feishu, DingTalk, WeCom, Telegram, Email, ntfy, Bark, Slack, Generic Webhook)
+`section` defaults to `all`. Use `crawler` for platform IDs and crawler settings, `push` for notifications, `keywords` for keyword groups, `weights` for ranking weights or `web_search` for search settings and key status.
 
 ---
 
+<a id="get_system_status"></a>
+
 ### Q13: How to check system running status?
+
+`get_system_status()`
 
 **You can ask like this:**
 
 - "Check system status"
 - "Is the system running normally?"
-- "When was the last crawl?"
-- "How many days of historical data?"
+- "What are the earliest and latest hotlist dates?"
+- "How much space does the output directory use?"
 
 **Return information:**
 
 - System version and status
-- Last crawl time
-- Historical data days
+- Earliest and latest hotlist dates
+- Output directory size and cache statistics
 - Health check results
 
 ---
 
+<a id="check_version"></a>
+
 ### Q13.1: How to check for version updates?
+
+`check_version()`
 
 **You can ask like this:**
 
@@ -583,44 +689,25 @@ For each component, you'll get:
 
 ---
 
+<a id="trigger_crawl"></a>
+
 ### Q14: How to manually trigger a crawl task?
 
-**You can ask like this:**
+> Fetch Zhihu's hotlist now with links and save a snapshot.
 
-- "Please crawl current Toutiao news" (temporary query)
-- "Help me fetch latest news from Zhihu and Weibo and save" (persistent)
-- "Trigger a crawl and save data" (persistent)
-- "Get real-time data from 36Kr but don't save" (temporary query)
+`trigger_crawl(platforms=["zhihu"], save_to_local=True, include_url=True)`
 
-**Two modes:**
-
-| Mode | Purpose | Example |
-| -------------- | -------------------- | -------------------- |
-| **Temporary Crawl** | Only return data without saving | "Crawl Toutiao news" |
-| **Persistent Crawl** | Save to output folder | "Fetch and save Zhihu news" |
-
-**Tool return behavior:**
-
-- Default is temporary crawl mode (no save)
-- Default crawls all platforms
-- Does not include URL links by default
-
-**AI display behavior (Important):**
-
-- ⚠️ **AI usually summarizes crawl results**, only showing partial news
-- ✅ If you want to see all, need to explicitly request: "show all crawled news"
-
-**Can be adjusted:**
-
-- Specify platform: like "only crawl Zhihu"
-- Save data: say "and save" or "save locally"
-- Include links: say "need links"
+This contacts the source. By default it fetches all enabled platforms with `include_url=False`. Both values of `save_to_local` attempt a local SQLite write. The default `False` skips the extra TXT snapshot and HTML report. For read-only queries, use `get_latest_news` or `get_news_by_date`.
 
 ---
 
 ## Storage Sync
 
+<a id="sync_from_remote"></a>
+
 ### Q15: How to sync data from remote storage to local?
+
+`sync_from_remote(days=7)`
 
 **You can ask like this:**
 
@@ -633,24 +720,19 @@ For each component, you'll get:
 - Crawler deployed in the cloud (e.g., GitHub Actions), data stored remotely (e.g., Cloudflare R2)
 - MCP Server deployed locally, needs to pull data from remote for analysis
 
-**Return information:**
+The default window is seven days. Existing databases are skipped. For matching hotlist dates, the server also tries to download `rss/{date}.db` and `search/{date}.db` when available. Check `synced_dates`, `synced_rss_dates`, `synced_search_dates`, `skipped_dates` and `failed_dates` separately.
 
-- Number of successfully synced files
-- List of successfully synced dates
-- Skipped dates (already exist locally)
-- Failed dates and error information
+Configure `storage.remote` or set these variables for the MCP process.
 
-**Prerequisites:**
-
-Need to configure remote storage in config file or set environment variables:
-- Service endpoint URL
-- Bucket name
-- Access key ID
-- Secret access key
+`S3_ENDPOINT_URL` · `S3_BUCKET_NAME` · `S3_ACCESS_KEY_ID` · `S3_SECRET_ACCESS_KEY`
 
 ---
 
+<a id="get_storage_status"></a>
+
 ### Q16: How to view storage status?
+
+`get_storage_status()`
 
 **You can ask like this:**
 
@@ -669,7 +751,11 @@ Need to configure remote storage in config file or set environment variables:
 
 ---
 
+<a id="list_available_dates"></a>
+
 ### Q17: How to view available data dates?
+
+`list_available_dates(source="local")`
 
 **You can ask like this:**
 
@@ -686,6 +772,8 @@ Need to configure remote storage in config file or set environment variables:
 | **Remote** | View remote only | "What dates are in remote" |
 | **Compare** | Compare both (default) | "Compare local and remote data" |
 
+`source` accepts `local`, `remote` and `both` (default). The `data.local` result also lists dates by `news`, `rss` and `search`.
+
 **Return information (compare mode):**
 
 - Dates only existing locally
@@ -694,7 +782,11 @@ Need to configure remote storage in config file or set environment variables:
 
 ---
 
+<a id="resolve_date_range"></a>
+
 ### Q18: How to parse natural language date expressions? (Recommended to use first)
+
+`resolve_date_range(expression="last 7 days")`
 
 **You can ask like this:**
 
@@ -717,150 +809,75 @@ Users often use natural language like "this week", "last 7 days" to express date
 | Last N Days | 最近7天、最近30天 | last 7 days, last 30 days |
 | Dynamic | 最近N天 (any number) | last N days |
 
-**Usage advantages:**
-
-- ✅ **Consistency**: All AI models get the same date range
-- ✅ **Accuracy**: Based on server-side precise time calculation
-- ✅ **Standardization**: Returns standard date format
-- ✅ **Flexibility**: Supports Chinese/English, dynamic days
+The current week runs from Monday to today on the server. The last N days include today. Pass the returned `date_range` object to the analysis tool, for example `{"start":"2025-12-30","end":"2026-01-04"}`.
 
 ---
 
 ## Article Content Reading
 
+<a id="read_article"></a>
+
 ### Q19: How to read the full content of a news article?
 
-**You can ask like this:**
+> Read the full text at this public URL and identify the service used.
 
-- "Help me read the content of this news: https://example.com/news/123"
-- "Get the article body from this link"
-- "Read the detailed content of this report"
+`read_article(url="https://example.com/", provider="auto", timeout=30)`
 
-**Tool functionality:**
-
-- Converts web pages to clean Markdown format via Jina AI Reader
-- Automatically removes ads, navigation bars, sidebars, and other noise
-- Returns LLM-friendly structured content
-
-**Typical workflow:**
-
-1. First use `search_news(include_url=True)` to search news and get links
-2. Then use `read_article(url=link)` to read the article body
-3. AI analyzes, summarizes, translates the Markdown content
-
-**Return information:**
-
-| Field | Description |
-|-------|-------------|
-| **content** | Article body in Markdown format |
-| **url** | Original link |
-| **content_length** | Content length (characters) |
-
-**Can be adjusted:**
-
-- Timeout: like "set timeout to 60 seconds" (default 30 seconds, max 60 seconds)
-
-**Notes:**
-
-- 5-second interval between requests (built-in rate control)
-- Uses Jina AI Reader free service (100 RPM limit)
-- Some paywalled/login-required pages may not be fully accessible
+Replace the example URL with a public link from `search_news(include_url=True, query="AI")` or `live_web_search`. With `auto`, the server tries DeepSeek Fetch when a key is available and uses Jina Reader on failure or without a key. Select `deepseek` or `jina` to use only that service. Check `data.provider`, `data.content` (Markdown) and `data.content_length` (characters).
 
 ---
 
+<a id="read_articles_batch"></a>
+
 ### Q20: How to batch read multiple articles?
 
-**You can ask like this:**
+> Use Jina to compare these articles and list any URLs that failed.
 
-- "Help me read the content of these news articles"
-- "Batch get the article bodies from these links"
-- "Read the detailed content of the first 3 search results"
+`read_articles_batch(urls=["https://example.com/", "https://example.org/"], provider="jina")`
 
-**Typical workflow:**
-
-1. First use `search_news(include_url=True)` to search news and get multiple links
-2. Then use `read_articles_batch(urls=[...])` to batch read article bodies
-3. AI performs comparative analysis, comprehensive reports on multiple articles
-
-**Tool limits:**
-
-| Limit | Value |
-|-------|-------|
-| Max articles per batch | **5** |
-| Request interval | **5 seconds** |
-| Estimated time (5 articles) | **25-30 seconds** |
-
-**Return information:**
-
-| Field | Description |
-|-------|-------------|
-| **summary** | Statistics of batch reading |
-| **articles** | Content and status of each article |
-| **note** | If any articles were skipped, explains why |
-
-**Notes:**
-
-- Articles beyond 5 will be automatically skipped
-- Single article failure doesn't affect other articles
-- More articles mean longer wait time, please be patient
+Only the first five URLs are processed. Check `summary.skipped` and each entry in `articles`. Both readers accept `provider` and `timeout` (30 seconds per request by default, range 10–60). Jina requests are spaced at least five seconds apart. URLs go to the reader service. Avoid private or signed links. Login requirements and paywalls may limit the text returned.
 
 ---
 
 ## Notification Push
 
+<a id="get_notification_channels"></a>
+
 ### Q21: How to send notification messages via MCP?
 
-**You can ask like this:**
+> Which notification channels are configured? Do not send anything yet.
 
-- "Show me which notification channels are configured"
-- "Send a test message to all channels"
-- "Push this content to Feishu"
-- "Send today's news summary to DingTalk and Telegram"
+`get_notification_channels()`
 
-**Supported notification channels (9):**
+Check the configuration status and sources of the nine channels below. Use `notification.channels` in `config/config.yaml` or environment variables. A local server can load the project’s `.env`. Verify the destination accounts before sending.
 
-| Channel | Message Format | Configuration |
-|---------|---------------|---------------|
-| **Feishu** | Plain text | `FEISHU_WEBHOOK_URL` |
-| **DingTalk** | Markdown | `DINGTALK_WEBHOOK_URL` |
-| **WeCom** | Markdown | `WEWORK_WEBHOOK_URL` |
-| **Telegram** | HTML | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` |
-| **Email** | HTML | `EMAIL_FROM` + `EMAIL_PASSWORD` + `EMAIL_TO` |
-| **ntfy** | Markdown | `NTFY_SERVER_URL` + `NTFY_TOPIC` |
-| **Bark** | Markdown | `BARK_URL` |
-| **Slack** | mrkdwn | `SLACK_WEBHOOK_URL` |
-| **Generic Webhook** | Markdown | `GENERIC_WEBHOOK_URL` |
+| Channel | Format | Environment variables |
+| --- | --- | --- |
+| `feishu` | text | `FEISHU_WEBHOOK_URL` |
+| `dingtalk` | Markdown | `DINGTALK_WEBHOOK_URL` |
+| `wework` | Markdown / text | `WEWORK_WEBHOOK_URL` |
+| `telegram` | HTML | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` |
+| `email` | HTML | `EMAIL_FROM` + `EMAIL_PASSWORD` + `EMAIL_TO` |
+| `ntfy` | Markdown | `NTFY_TOPIC` |
+| `bark` | Markdown | `BARK_URL` |
+| `slack` | mrkdwn | `SLACK_WEBHOOK_URL` |
+| `generic_webhook` | Markdown / JSON | `GENERIC_WEBHOOK_URL` |
 
-**Configuration methods:**
+<a id="get_channel_format_guide"></a>
 
-- Configure channels in `config.yaml` under `notification.channels`
-- Or set corresponding environment variables in `.env` file (higher priority)
-- Both sources are automatically merged, `.env` values override `config.yaml` values
+### Q21.1 · What formatting does Telegram support? Prepare a draft first.
 
-**Two tools:**
+`get_channel_format_guide(channel="telegram")`
 
-| Tool | Function | Example Question |
-|------|----------|------------------|
-| `get_notification_channels` | Detect configured channels and status | "View notification channel config" |
-| `send_notification` | Send message to specified or all channels | "Send message to Feishu" |
+Omit `channel` for all formats, limits and drafting tips. This step sends no messages.
 
-**Typical workflow:**
+<a id="send_notification"></a>
 
-1. Check channel status first: "Show me which notification channels are configured"
-2. Send after confirming availability: "Push the following to DingTalk: today's hotspot summary..."
-3. Or specify multiple channels: "Send to Feishu and Telegram"
-4. Without specifying channels, sends to all configured channels
+### Q21.2 · After approval, send this message to Telegram only.
 
-**Message format:**
+`send_notification(message="**TrendRadar**", title="TrendRadar", channels=["telegram"])`
 
-- The tool accepts messages in **Markdown format**
-- Automatically converts to each channel's required format (Feishu to plain text, Telegram to HTML, Slack to mrkdwn, etc.)
-- No need to manually handle format differences
-
-**Multi-account support:**
-
-- Separate multiple URLs/Tokens with `;` in config values to send to multiple accounts
-- For example: `FEISHU_WEBHOOK_URL=url1;url2` sends to two Feishu groups simultaneously
+**This sends a real message.** `message` accepts Markdown and `title` is optional. Omitting `channels` or passing an empty list targets **all configured channels**. The server converts formats and splits long messages by channel limits. Separate webhook URLs with `;` and pair Telegram tokens with chat IDs in order. Check each delivery status before retrying.
 
 ---
 
@@ -879,7 +896,6 @@ Users often use natural language like "this week", "last 7 days" to express date
 
 **Note**: AI may still adjust display method based on context.
 
-
 ### 2. How to combine multiple tools?
 
 **Example: In-depth analysis of a topic**
@@ -893,3 +909,5 @@ Users often use natural language like "this week", "last 7 days" to express date
 1. View latest: "Query today's news about 'iPhone'"
 2. Find history: "Find historical news related to 'iPhone' from last week"
 3. Find similar reports: "Find news similar to 'iPhone launch event'"
+
+[↑ TrendRadar](README-EN.md) · [MCP Server](mcp_server/server.py)

@@ -1,12 +1,22 @@
+<!-- sync:lang-bar:start -->
 <div align="center">
 
-**中文** | **[English](README-MCP-FAQ-EN.md)**
+简体中文 | [繁體中文](README-MCP-FAQ-ZH-TW.md) | [English](README-MCP-FAQ-EN.md) | [한국어](README-MCP-FAQ-KO.md) | [日本語](README-MCP-FAQ-JA.md) | [Türkçe](README-MCP-FAQ-TR.md) | [Русский](README-MCP-FAQ-RU.md) | [Deutsch](README-MCP-FAQ-DE.md)
 
 </div>
+<!-- sync:lang-bar:end -->
 
 # TrendRadar MCP 工具使用问答
 
-> AI 提问指南 - 如何通过自然对话使用新闻热点分析工具（v3.1.7）
+<!-- sync:mcp-faq-version:start -->
+> MCP Server **v5.0.0** · 31 个工具 · 5 个资源 · [客户端配置与远程访问](README.md#mcp-clients)
+<!-- sync:mcp-faq-version:end -->
+
+## 第一次连接
+
+1. 在项目根目录执行 `uv sync --locked`。本地客户端可通过 stdio 启动 `uv run trendradar-mcp --transport stdio`。要让客户端从其他目录启动，请用主 README 中的绝对路径配置。
+2. 使用 Streamable HTTP 时，先运行 `uv run trendradar-mcp --transport http`，再连接 `http://127.0.0.1:3333/mcp`。`MCP_HTTP_TOKEN` 为空时不启用认证。设置后重启服务，每次请求传 `Authorization: Bearer <token>`。远程访问请按主文档设置 HTTPS 反向代理并验证无令牌时返回 `401`，或使用 SSH 隧道。stdio 不受此令牌影响。
+3. 先试问「本地有哪些日期的数据？用 `search_news` 查找 2026 年 1 月 1 日提到 AI 的 5 条热榜新闻，附上链接」。仓库附带 2025-12-30 至 2026-01-04 的热榜和 RSS 样例。下文用函数形式展示 MCP 工具名和参数，直接在聊天框输入问法即可。
 
 ---
 
@@ -14,65 +24,61 @@
 
 | 分类 | 工具名称 | 功能简介 |
 |:----:|---------|---------|
-| **日期** | `resolve_date_range` | 解析"本周"、"最近7天"等自然语言为标准日期 |
-| **查询** | `get_latest_news` | 获取最新一批爬取的热榜新闻 |
-| | `get_news_by_date` | 按日期范围查询历史新闻 |
-| | `get_trending_topics` | 获取热点话题统计（支持自动提取） |
-| **RSS** | `get_latest_rss` | 获取最新 RSS 订阅内容 |
-| | `search_rss` | 在 RSS 数据中搜索关键词 |
-| | `get_rss_feeds_status` | 查看 RSS 源配置和数据状态 |
-| **搜索** | `search_news` | 统一搜索（关键词/模糊/实体，可含RSS） |
-| | `find_related_news` | 查找与指定标题相似的新闻 |
-| **分析** | `analyze_topic_trend` | 话题趋势分析（热度/生命周期/爆火/预测） |
-| | `analyze_data_insights` | 数据洞察（平台对比/活跃度/关键词共现） |
-| | `analyze_sentiment` | 新闻情感倾向分析 |
-| | `aggregate_news` | 跨平台新闻聚合去重 |
-| | `compare_periods` | 时期对比分析（周环比/月环比） |
-| | `generate_summary_report` | 生成每日/每周摘要报告 |
-| **系统** | `get_current_config` | 获取当前系统配置 |
-| | `get_system_status` | 获取系统运行状态 |
-| | `check_version` | 检查版本更新（TrendRadar + MCP Server） |
-| | `trigger_crawl` | 手动触发一次爬取任务 |
-| **存储** | `sync_from_remote` | 从远程存储拉取数据到本地 |
-| | `get_storage_status` | 获取存储配置和状态 |
-| | `list_available_dates` | 列出本地/远程可用的日期 |
-| **文章** | `read_article` | 读取单篇文章内容（Markdown 格式） |
-| | `read_articles_batch` | 批量读取多篇文章（最多 5 篇） |
-| **通知** | `get_notification_channels` | 获取所有已配置的通知渠道及其状态 |
-| | `send_notification` | 向已配置的通知渠道发送消息（自动格式转换） |
+| **日期** | [`resolve_date_range`](#resolve_date_range) | 解析"本周"、"最近7天"等自然语言为标准日期 |
+| **查询** | [`get_latest_news`](#get_latest_news) | 读取本地当天的热榜新闻 |
+| | [`get_news_by_date`](#get_news_by_date) | 按单个日期查询历史新闻 |
+| | [`get_trending_topics`](#get_trending_topics) | 获取热点话题统计（支持自动提取） |
+| **RSS** | [`get_latest_rss`](#get_latest_rss) | 获取最新 RSS 订阅内容 |
+| | [`search_rss`](#search_rss) | 在 RSS 数据中搜索关键词 |
+| | [`get_rss_feeds_status`](#get_rss_feeds_status) | 查看 RSS 存档日期和今日各源统计 |
+| [联网搜索](#web) | [`get_web_search_status`](#get_web_search_status) | 检查搜索主题、日期和今日条数 |
+| | [`get_latest_web_search`](#get_latest_web_search) | 读取已保存的联网搜索结果 |
+| | [`search_web_history`](#search_web_history) | 在本地搜索历史中按关键词检索 |
+| | [`live_web_search`](#live_web_search) | 即时调用外部搜索服务，可能计费 |
+| **搜索** | [`search_news`](#search_news) | 统一搜索（关键词/模糊/实体，可含RSS） |
+| | [`find_related_news`](#find_related_news) | 查找与指定标题相似的新闻 |
+| **分析** | [`analyze_topic_trend`](#analyze_topic_trend) | 话题趋势分析（热度/生命周期/爆火/预测） |
+| | [`analyze_data_insights`](#analyze_data_insights) | 数据洞察（平台对比/活跃度/关键词共现） |
+| | [`analyze_sentiment`](#analyze_sentiment) | 返回去重新闻和供模型分析的提示词 |
+| | [`aggregate_news`](#aggregate_news) | 跨平台新闻聚合去重 |
+| | [`compare_periods`](#compare_periods) | 时期对比分析（周环比/月环比） |
+| | [`generate_summary_report`](#generate_summary_report) | 生成每日/每周摘要报告 |
+| **系统** | [`get_current_config`](#get_current_config) | 获取当前系统配置 |
+| | [`get_system_status`](#get_system_status) | 获取系统运行状态 |
+| | [`check_version`](#check_version) | 检查版本更新（TrendRadar + MCP Server） |
+| | [`trigger_crawl`](#trigger_crawl) | 立即抓取热榜并尝试保存到 SQLite |
+| **存储** | [`sync_from_remote`](#sync_from_remote) | 从远程存储拉取数据到本地 |
+| | [`get_storage_status`](#get_storage_status) | 获取存储配置和状态 |
+| | [`list_available_dates`](#list_available_dates) | 列出本地/远程可用的日期 |
+| **文章** | [`read_article`](#read_article) | 读取单篇文章内容（Markdown 格式） |
+| | [`read_articles_batch`](#read_articles_batch) | 批量读取多篇文章（最多 5 篇） |
+| **通知** | [`get_notification_channels`](#get_notification_channels) | 获取所有已配置的通知渠道及其状态 |
+| | [`get_channel_format_guide`](#get_channel_format_guide) | 查看各渠道支持的格式和限制 |
+| | [`send_notification`](#send_notification) | 向已配置的通知渠道发送消息（自动格式转换） |
 
----
+<a id="resources"></a>
 
-## ⚙️ 默认设置说明（重要！）
+## 可读取的资源
 
-默认采用以下优化策略，主要是为了节约 AI token 消耗：
+若客户端不显示资源，或 v5.0.0 的平台、关注词资源返回空列表，可使用右栏工具核对。
 
-| 默认设置       | 说明                                    | 如何调整                              |
-| -------------- | --------------------------------------- | ------------------------------------- |
-| **限制条数**   | 默认返回 50 条新闻                      | 对话中说"返回前 10 条"或"给我 100 条" |
-| **时间范围**   | 默认查询今天的数据                      | 说"查询昨天"、"最近一周"或"1月1日到7日" |
-| **URL 链接**   | 默认不返回链接（节省约 160 tokens/条）  | 说"需要链接"或"包含 URL"              |
-| **关键词列表** | 默认不使用 frequency_words.txt 过滤新闻 | 只有调用"趋势话题"工具时才使用        |
+| URI | 内容 | 对应工具 |
+| --- | --- | --- |
+| `config://platforms` | 已启用的平台 ID | `get_current_config(section="crawler")` |
+| `config://rss-feeds` | 今日 RSS 源统计 | `get_rss_feeds_status()` |
+| `data://available-dates` | 本地数据日期 | `list_available_dates(source="local")` |
+| `config://keywords` | 关注词组 | `get_current_config(section="keywords")` |
+| `config://search-queries` | 已配置的搜索主题 | `get_web_search_status()` |
 
-**⚠️ 重要：** AI 模型的选择直接影响工具调用效果，AI 越智能，调用越准确。当你解除上面的限制，比如从今天的查询，放宽到一周的查询，首先你要在本地有一周的数据，其次，token 消耗量可能会倍增。
+## ⚙️ 查询默认值
 
-**💡 提示：** 本项目提供了专门的日期解析工具，可以准确解析"最近7天"、"本周"等自然语言日期表达式，确保所有 AI 模型获得一致的日期范围。详见下方 Q18。
+热榜查询通常最多返回 50 条。需要链接时指定 `include_url=True`。RSS 和搜索存档默认附带链接，长摘要需指定 `include_summary=True`。每个工具的时间范围各不相同，跨天查询建议先用 Q18 确定日期，再用 Q17 核对存档。
 
+查本地存档无需给 MCP 服务器配置模型密钥。客户端仍需选择支持工具调用的模型。模型服务、MCP HTTP 认证和联网搜索的凭据分别配置。
 
 ## 💰 AI 模型
 
-下面我以 **[硅基流动](https://cloud.siliconflow.cn)** 平台作为例子，里面有很多大模型可选择。在开发和测试本项目的过程中，我使用本平台进行了许多的功能测试和验证。
-
-### 📊 注册方式对比
-
-| 注册方式 | 无邀请链接直接注册 | 含有邀请链接注册  |
-|:-------:|:-------:|:-----------------:|
-| 注册链接 | [siliconflow.cn](https://cloud.siliconflow.cn) | [邀请链接](https://cloud.siliconflow.cn/i/fqnyVaIU) |
-| 免费额度 | 0 tokens | **2000万 tokens** (≈14元) |
-| 额外福利 | ❌ | ✅ 邀请者也获得2000万tokens |
-
-> 💡 **提示**：上面的赠送额度，应该可以询问 **200次以上**
-
+以 [Cherry Studio](README-Cherry-Studio.md) 和硅基流动为例，可[直接注册](https://cloud.siliconflow.cn)或通过[邀请链接](https://cloud.siliconflow.cn/i/fqnyVaIU)注册。邀请人也可能获得奖励，具体额度以平台显示为准。
 
 ### 🚀 快速开始
 
@@ -91,20 +97,17 @@
 4. 将复制的密钥粘贴到 **[API密钥]** 输入框
 5. 确保右上角勾选框打开后显示为 **绿色** ✅
 
----
-
-### ✨ 配置完成！
-
-现在你可以开始使用本项目，享受稳定快速的 AI 服务了！
-
-在你测试一次询问后，请立刻去 [硅基流动账单](https://cloud.siliconflow.cn/me/bills) 查询这一次的消耗量，心底有个估算。
-
+先做一次小范围查询，再到[用量明细](https://cloud.siliconflow.cn/me/bills)查看消耗。
 
 ---
 
 ## 基础查询
 
+<a id="get_latest_news"></a>
+
 ### Q1: 如何查看最新的新闻？
+
+`get_latest_news(platforms=["zhihu", "weibo"], limit=10, include_url=True)`
 
 **你可以这样问：**
 
@@ -115,7 +118,7 @@
 
 **工具返回行为：**
 
-- 工具会返回所有平台的最新 50 条新闻
+- 默认从本地当天已采集的全部平台中返回最多 50 条。没有今天的数据时，可按 Q2 指定存档日期。
 - 默认不包含 URL 链接（节省 token）
 
 **AI 展示行为（重要）：**
@@ -133,26 +136,32 @@
 
 ---
 
+<a id="get_news_by_date"></a>
+
 ### Q2: 如何查询特定日期的新闻？
+
+`get_news_by_date(date_range="yesterday", limit=5, include_url=True)`
+
+仅支持今天和过去 365 天内的日期。请用 Q17 查看可用日期。更早的存档可通过 Q4 的关键词查询示例检索。
 
 **你可以这样问：**
 
 - "查询昨天的新闻"
 - "看看 3 天前知乎的新闻"
-- "2025-10-10 的新闻有哪些"
+- "2026-12-01 的新闻有哪些"
 - "上周一的新闻"
-- "给我看看最新新闻"（自动查询今天）
+- "列出昨天的 5 条热榜新闻，附上链接"
 
 **支持的日期格式：**
 
 - 相对日期：今天、昨天、前天、3 天前
 - 星期：上周一、本周三、last monday
-- 绝对日期：2025-10-10、10 月 10 日
+- 绝对日期：2026-12-01、12月1日
 
 **工具返回行为：**
 
 - 不指定日期时自动查询今天（节省 token）
-- 工具会返回所有平台的 50 条新闻
+- 默认返回最多 50 条。传入日期范围时只读取 `start` 这一天。跨多日检索请使用 `search_news`，或逐日查询。
 - 默认不包含 URL 链接
 
 **AI 展示行为（重要）：**
@@ -162,7 +171,11 @@
 
 ---
 
+<a id="get_trending_topics"></a>
+
 ### Q3: 如何查看热点话题统计？
+
+`get_trending_topics(extract_mode="auto_extract", top_n=20)`
 
 **你可以这样问：**
 
@@ -177,11 +190,58 @@
 | **预设关注词** | 统计你预先设定的关注词（基于配置文件，默认） | "我的关注词出现了多少次" |
 | **自动提取** | 自动从新闻标题提取高频词（无需预设） | "自动分析热门话题" |
 
+默认 `top_n=10`、`extract_mode="keywords"`，使用 `config/frequency_words.txt`。v5.0.0 的 `current` 和 `daily` 都统计当天已保存的数据。
+
+---
+
+## 搜索检索
+
+<a id="search_news"></a>
+
+### Q4: 如何搜索包含特定关键词的新闻？
+
+`search_news(query="AI", date_range={"start":"2025-12-30","end":"2026-01-04"}, sort_by="weight", include_url=True)`
+
+**你可以这样问：**
+
+- "搜索包含'人工智能'的新闻"
+- "查找关于'特斯拉降价'的报道"
+- "搜索马斯克相关的新闻，返回前 20 条"
+- "查找最近7天关于'iPhone 16'的新闻"
+- "查找2025年1月1日到7日'特斯拉'的相关新闻"
+- "查找'iPhone 16 发布'这条新闻的链接"
+
+**工具返回行为：**
+
+- `search_mode` 支持 `keyword`（默认）、`fuzzy`（默认 `threshold=0.6`）和 `entity`。
+- 省略日期时，使用本地热榜中最近一个有数据的日期。
+- `sort_by` 支持 `relevance`（默认）、`weight` 和 `date`。
+- 默认最多返回 50 条热榜新闻。
+- 默认不包含 URL 链接
+
+**AI 展示行为（重要）：**
+
+- ⚠️ **AI 通常会自动总结**，只展示部分搜索结果
+- ✅ 如果你想看全部，需要明确要求："展示所有搜索结果"
+
+**可以调整：**
+
+- 指定时间范围：
+  - 相对方式："搜索最近一周的"（AI 自动计算日期）
+  - 绝对日期："搜索2025年1月1日到7日的"
+- 指定平台：如"只搜索知乎"
+- 调整排序：如"按权重排序"
+- 包含链接：如"需要链接"
+
 ---
 
 ## RSS 订阅查询
 
+<a id="get_latest_rss"></a>
+
 ### Q4.1: 如何查看最新的 RSS 订阅内容？
+
+`get_latest_rss(days=3, limit=20, include_summary=True)`
 
 **你可以这样问：**
 
@@ -214,7 +274,11 @@
 
 ---
 
+<a id="search_rss"></a>
+
 ### Q4.2: 如何搜索 RSS 订阅中的内容？
+
+`search_rss(keyword="Python", days=14, include_summary=True)`
 
 **你可以这样问：**
 
@@ -224,7 +288,7 @@
 
 **工具返回行为：**
 
-- 使用关键词搜索 RSS 条目的标题
+- 关键词匹配 RSS 标题或摘要
 - 默认搜索最近 7 天的数据
 - 工具会返回最多 50 条结果
 
@@ -236,7 +300,11 @@
 
 ---
 
+<a id="get_rss_feeds_status"></a>
+
 ### Q4.3: 如何查看 RSS 源的状态？
+
+`get_rss_feeds_status()`
 
 **你可以这样问：**
 
@@ -255,44 +323,9 @@
 
 ---
 
-## 搜索检索
-
-### Q4: 如何搜索包含特定关键词的新闻？
-
-**你可以这样问：**
-
-- "搜索包含'人工智能'的新闻"
-- "查找关于'特斯拉降价'的报道"
-- "搜索马斯克相关的新闻，返回前 20 条"
-- "查找最近7天关于'iPhone 16'的新闻"
-- "查找2025年1月1日到7日'特斯拉'的相关新闻"
-- "查找'iPhone 16 发布'这条新闻的链接"
-
-**工具返回行为：**
-
-- 使用关键词模式搜索
-- 默认搜索今天的数据
-- AI会自动将"最近7天"、"上周"等相对时间转换为具体日期范围
-- 工具会返回最多 50 条结果
-- 默认不包含 URL 链接
-
-**AI 展示行为（重要）：**
-
-- ⚠️ **AI 通常会自动总结**，只展示部分搜索结果
-- ✅ 如果你想看全部，需要明确要求："展示所有搜索结果"
-
-**可以调整：**
-
-- 指定时间范围：
-  - 相对方式："搜索最近一周的"（AI 自动计算日期）
-  - 绝对日期："搜索2025年1月1日到7日的"
-- 指定平台：如"只搜索知乎"
-- 调整排序：如"按权重排序"
-- 包含链接：如"需要链接"
-
----
-
 ### Q4.4: 如何同时搜索热榜和 RSS 内容？
+
+`search_news(query="AI", include_rss=True, rss_limit=10)`
 
 **你可以这样问：**
 
@@ -306,6 +339,7 @@
 - 热榜按排名/相关度排序，RSS 按发布时间排序
 - RSS 结果不影响热榜的排名展示
 - 默认返回热榜 50 条 + RSS 20 条
+- 如果热榜没有命中，查询可能提前结束。可单独调用 `search_rss` 复查 RSS。
 
 **可以调整：**
 
@@ -315,7 +349,53 @@
 
 ---
 
+<a id="web"></a>
+
+## 联网搜索
+
+<a id="get_web_search_status"></a>
+
+### Q4.5 · 配置了哪些搜索主题？今天各抓了几条？
+
+`get_web_search_status()`
+
+查看 `config/search_queries.txt` 中的主题、今日统计和本地归档日期。`get_current_config(section="web_search")` 可检查引擎和密钥配置状态，结果不含明文密钥。
+
+<a id="get_latest_web_search"></a>
+
+### Q4.6 · 列出近 3 天保存的 10 条搜索结果，附长摘要。
+
+`get_latest_web_search(days=3, limit=10, include_summary=True)`
+
+读取 `output/search/{date}.db`，按 URL 跨天去重。默认查今天，最多返回 50 条，附短摘要。可用 `topics` 按主题 ID 或名称筛选。
+
+<a id="search_web_history"></a>
+
+### Q4.7 · 只在最近 14 天的搜索存档中查 Python，列出 10 条。
+
+`search_web_history(keyword="Python", days=14, limit=10)`
+
+在标题、短摘要和长摘要中匹配，默认查最近 7 天、返回最多 50 条。两种本地搜索查询均支持 `days` 1～30、`limit` 1～500、`topics` 和 `include_summary`，无需调用搜索 API。
+
+<a id="live_web_search"></a>
+
+### Q4.8 · 现在联网查 python.org 近 30 天的版本发布，最多 5 条，质量分至少 0.5。
+
+`live_web_search(query="Python release site:python.org", count=5, freshness_days=30, min_score=0.5)`
+
+查询词会发送给搜索服务，可能计费。结果不会自动写入本地搜索库。`count` 默认为 10（1～50），`freshness_days` 默认为 7（0～365，0 表示不限），`min_score` 为 0～1，`min_authority` 为 −1～4（−1 表示不限）。`need_content=True` 会请求正文。
+
+> 默认服务为 DeepSeek。遇到 `API_KEY_MISSING` 时检查 MCP 进程能否读取 `WEB_SEARCH_API_KEY` 或 `DEEPSEEK_API_KEY`。使用 DeepSeek 模型时还可以复用 `AI_API_KEY`。仓库的 Compose 默认只向 MCP 容器传入 `TZ` 和 `MCP_HTTP_TOKEN`，需要的搜索、存储、通知变量请单独映射给 `trendradar-mcp`。密钥请保存在服务端，勿发到聊天框或提交到 Git。
+
+---
+
+## 相关报道
+
+<a id="find_related_news"></a>
+
 ### Q5: 如何查找相关新闻？
+
+`find_related_news(reference_title="OpenAI", threshold=0.5, include_url=True)`
 
 **你可以这样问：**
 
@@ -354,7 +434,11 @@
 
 ## 趋势分析
 
+<a id="analyze_topic_trend"></a>
+
 ### Q6: 如何分析话题的热度趋势？
+
+`analyze_topic_trend(topic="AI", analysis_type="trend", granularity="day")`
 
 **你可以这样问：**
 
@@ -375,15 +459,18 @@
 
 **工具返回行为：**
 
-- AI会自动将"最近一周"等相对时间转换为具体日期范围
-- 默认分析最近7天数据
-- 按天粒度统计
+- `trend` 和 `lifecycle` 默认看最近 7 天。`trend` 仅支持按天统计。
+- `viral` 和 `predict` 也要求传入 `topic`，但会针对整体热点检测或预测，不按该词过滤。预测仅供参考。
 
 ---
 
 ## 数据洞察
 
+<a id="analyze_data_insights"></a>
+
 ### Q7: 如何对比不同平台对话题的关注度？
+
+`analyze_data_insights(insight_type="platform_compare", topic="AI")`
 
 **你可以这样问：**
 
@@ -404,12 +491,17 @@
 - 默认使用平台对比模式
 - 分析今天的数据
 - 关键词共现最小频次 3 次
+- `insight_type` 还可选 `platform_activity` 或 `keyword_cooccur`，共现模式默认返回前 20 项。
 
 ---
 
 ## 情感分析
 
+<a id="analyze_sentiment"></a>
+
 ### Q8: 如何分析新闻的情感倾向？
+
+`analyze_sentiment(topic="AI", limit=20, include_url=True)`
 
 **你可以这样问：**
 
@@ -439,7 +531,11 @@
 
 ---
 
+<a id="aggregate_news"></a>
+
 ### Q9: 如何获取去重后的跨平台新闻？
+
+`aggregate_news(similarity_threshold=0.8, limit=20)`
 
 **你可以这样问：**
 
@@ -475,7 +571,11 @@
 
 ---
 
+<a id="generate_summary_report"></a>
+
 ### Q10: 如何生成每日或每周的热点摘要？
+
+`generate_summary_report(report_type="weekly")`
 
 **你可以这样问：**
 
@@ -486,11 +586,15 @@
 **报告类型：**
 
 - 每日摘要：总结当天的热点新闻
-- 每周摘要：总结一周的热点趋势
+- 每周摘要默认覆盖今天及前 6 天。也可通过 `date_range` 自定义统计周期。
 
 ---
 
+<a id="compare_periods"></a>
+
 ### Q11: 如何对比不同时期的热点变化？
+
+`compare_periods(period1="yesterday", period2="today", compare_type="topic_shift")`
 
 **你可以这样问：**
 
@@ -507,18 +611,17 @@
 | **话题变化** | 上升话题、下降话题、新出现话题 | 分析热点转移 |
 | **平台活跃度** | 各平台新闻数量变化 | 了解平台动态 |
 
-**时间段预设值：**
-
-- 今天 / 昨天
-- 本周 / 上周
-- 本月 / 上月
-- 或使用自定义日期范围
+以 `period1` 为基准，`compare_type` 可选 `overview`、`topic_shift` 或 `platform_activity`。该工具中的 `last_week`、`last_month` 分别表示截至昨天的 7 天和 30 天。若要比较自然周或自然月，请先用 Q18 解析两个时间段，再将各自的 `date_range` 传入 `period1` 和 `period2`。
 
 ---
 
 ## 系统管理
 
+<a id="get_current_config"></a>
+
 ### Q12: 如何查看系统配置？
+
+`get_current_config(section="web_search")`
 
 **你可以这样问：**
 
@@ -527,34 +630,37 @@
 - "有哪些可用的平台？"
 - "当前的权重配置是什么？"
 
-**可以查询：**
-
-- 可用平台列表
-- 爬虫配置（请求间隔、超时设置）
-- 权重配置（排名权重、频次权重）
-- 通知配置（飞书、钉钉、企业微信、Telegram、Email、ntfy、Bark、Slack、通用 Webhook）
+`section` 默认为 `all`，还可指定 `crawler`（平台 ID 和采集设置）、`push`（通知）、`keywords`（关注词）、`weights`（权重）或 `web_search`（搜索配置及密钥配置状态）。
 
 ---
 
+<a id="get_system_status"></a>
+
 ### Q13: 如何检查系统运行状态？
+
+`get_system_status()`
 
 **你可以这样问：**
 
 - "检查系统状态"
 - "系统运行正常吗？"
-- "最后一次爬取是什么时候？"
-- "有多少天的历史数据？"
+- "最早和最新的热榜数据分别是哪天？"
+- "输出目录占用了多少空间？"
 
 **返回信息：**
 
 - 系统版本和状态
-- 最后爬取时间
-- 历史数据天数
+- 最早和最新的热榜数据日期
+- 输出目录大小和缓存统计
 - 健康检查结果
 
 ---
 
+<a id="check_version"></a>
+
 ### Q13.1: 如何检查版本更新？
+
+`check_version()`
 
 **你可以这样问：**
 
@@ -583,44 +689,25 @@
 
 ---
 
+<a id="trigger_crawl"></a>
+
 ### Q14: 如何手动触发爬取任务？
 
-**你可以这样问：**
+> 现在抓取知乎热榜，附上链接并生成快照。
 
-- "请你爬取当前的今日头条的新闻"（临时查询）
-- "帮我抓取一下知乎和微博的最新新闻并保存"（持久化）
-- "触发一次爬取并保存数据"（持久化）
-- "获取 36 氪 的实时数据但不保存"（临时查询）
+`trigger_crawl(platforms=["zhihu"], save_to_local=True, include_url=True)`
 
-**两种模式：**
-
-| 模式           | 用途                 | 示例                 |
-| -------------- | -------------------- | -------------------- |
-| **临时爬取**   | 只返回数据不保存     | "爬取今日头条的新闻" |
-| **持久化爬取** | 保存到 output 文件夹 | "抓取并保存知乎新闻" |
-
-**工具返回行为：**
-
-- 默认为临时爬取模式（不保存）
-- 默认爬取所有平台
-- 默认不包含 URL 链接
-
-**AI 展示行为（重要）：**
-
-- ⚠️ **AI 通常会总结爬取结果**，只展示部分新闻
-- ✅ 如果你想看全部，需要明确要求："展示所有爬取的新闻"
-
-**可以调整：**
-
-- 指定平台：如"只爬取知乎"
-- 保存数据：说"并保存"或"保存到本地"
-- 包含链接：说"需要链接"
+此操作会联网。默认抓取全部已启用的平台，`include_url=False`。无论 `save_to_local` 取何值，都会尝试写入本地 SQLite。默认值 `False` 只跳过额外的 TXT 快照和 HTML 报告。只想读已有数据请用 `get_latest_news` 或 `get_news_by_date`。
 
 ---
 
 ## 存储同步
 
+<a id="sync_from_remote"></a>
+
 ### Q15: 如何从远程存储同步数据到本地？
+
+`sync_from_remote(days=7)`
 
 **你可以这样问：**
 
@@ -633,24 +720,19 @@
 - 爬虫部署在云端（如 GitHub Actions），数据存储到远程（如 Cloudflare R2）
 - MCP Server 部署在本地，需要从远程拉取数据进行分析
 
-**返回信息：**
+默认拉取最近 7 天，已有的数据库会跳过。对远程热榜对应的日期，服务在可用时还会下载 `rss/{date}.db` 和 `search/{date}.db`。请分别查看 `synced_dates`、`synced_rss_dates`、`synced_search_dates`，以及跳过和失败的 `skipped_dates`、`failed_dates`。
 
-- 成功同步的文件数量
-- 成功同步的日期列表
-- 跳过的日期（本地已存在）
-- 失败的日期及错误信息
+在 `storage.remote` 配置存储，或为 MCP 进程设置以下环境变量。
 
-**前提条件：**
-
-需要在配置文件中配置远程存储或设置环境变量：
-- 服务端点 URL
-- 存储桶名称
-- 访问密钥 ID
-- 访问密钥
+`S3_ENDPOINT_URL` · `S3_BUCKET_NAME` · `S3_ACCESS_KEY_ID` · `S3_SECRET_ACCESS_KEY`
 
 ---
 
+<a id="get_storage_status"></a>
+
 ### Q16: 如何查看存储状态？
+
+`get_storage_status()`
 
 **你可以这样问：**
 
@@ -669,7 +751,11 @@
 
 ---
 
+<a id="list_available_dates"></a>
+
 ### Q17: 如何查看可用的数据日期？
+
+`list_available_dates(source="local")`
 
 **你可以这样问：**
 
@@ -686,6 +772,8 @@
 | **远程** | 仅查看远程 | "远程有哪些日期" |
 | **对比** | 对比两者（默认） | "对比本地和远程的数据" |
 
+`source` 支持 `local`、`remote` 和 `both`（默认）。本地 `data.local` 还按 `news`、`rss` 和 `search` 列出日期。
+
 **返回信息（对比模式）：**
 
 - 仅本地存在的日期
@@ -694,7 +782,11 @@
 
 ---
 
+<a id="resolve_date_range"></a>
+
 ### Q18: 如何解析自然语言日期表达式？（推荐优先使用）
+
+`resolve_date_range(expression="last 7 days")`
 
 **你可以这样问：**
 
@@ -717,150 +809,75 @@
 | 最近N天 | 最近7天、最近30天 | last 7 days, last 30 days |
 | 动态 | 最近N天（任意数字） | last N days |
 
-**使用优势：**
-
-- ✅ **一致性**：所有 AI 模型获得相同的日期范围
-- ✅ **准确性**：基于服务器端精确时间计算
-- ✅ **标准化**：返回标准日期格式
-- ✅ **灵活性**：支持中英文、动态天数
+本周按服务器时间从周一算到今天，最近 N 天包含今天。将返回的 `date_range` 对象传给分析工具，例如 `{"start":"2025-12-30","end":"2026-01-04"}`。
 
 ---
 
 ## 文章内容读取
 
+<a id="read_article"></a>
+
 ### Q19: 如何读取新闻文章的正文内容？
 
-**你可以这样问：**
+> 读取这个公开链接的正文，并标明使用了哪个服务。
 
-- "帮我读取这篇新闻的内容：https://example.com/news/123"
-- "获取这个链接的文章正文"
-- "读取这篇报道的详细内容"
+`read_article(url="https://example.com/", provider="auto", timeout=30)`
 
-**工具功能：**
-
-- 通过 Jina AI Reader 将网页转换为干净的 Markdown 格式
-- 自动去除广告、导航栏、侧边栏等噪音内容
-- 返回 LLM 友好的结构化内容
-
-**典型使用流程：**
-
-1. 先用 `search_news(include_url=True)` 搜索新闻获取链接
-2. 再用 `read_article(url=链接)` 读取正文内容
-3. AI 对 Markdown 正文进行分析、摘要、翻译等
-
-**返回信息：**
-
-| 字段 | 说明 |
-|------|------|
-| **content** | Markdown 格式的文章正文 |
-| **url** | 原始链接 |
-| **content_length** | 内容长度（字符数） |
-
-**可以调整：**
-
-- 超时时间：如"超时设为 60 秒"（默认 30 秒，最大 60 秒）
-
-**注意事项：**
-
-- 每次请求间隔 5 秒（内置速率控制）
-- 使用 Jina AI Reader 免费服务（100 RPM 限制）
-- 部分付费墙/登录墙页面可能无法完整获取
+将示例网址换成 `search_news(include_url=True, query="AI")` 或 `live_web_search` 返回的公开链接。默认 `auto` 在有 DeepSeek 密钥时优先用 DeepSeek Fetch，失败或无密钥时用 Jina Reader。指定 `deepseek` 或 `jina` 可固定服务。结果中 `data.provider` 表示实际服务，`data.content` 是 Markdown 正文，`data.content_length` 是字符数。
 
 ---
 
+<a id="read_articles_batch"></a>
+
 ### Q20: 如何批量读取多篇文章？
 
-**你可以这样问：**
+> 用 Jina 读取这些文章，对比各家报道，并列出读取失败的链接。
 
-- "帮我读取这几篇新闻的内容"
-- "批量获取这些链接的文章正文"
-- "读取搜索结果中前 3 篇的详细内容"
+`read_articles_batch(urls=["https://example.com/", "https://example.org/"], provider="jina")`
 
-**典型使用流程：**
-
-1. 先用 `search_news(include_url=True)` 搜索新闻获取多个链接
-2. 再用 `read_articles_batch(urls=[...])` 批量读取正文
-3. AI 对多篇文章进行对比分析、综合报告
-
-**工具限制：**
-
-| 限制 | 值 |
-|------|------|
-| 单次最多篇数 | **5 篇** |
-| 请求间隔 | **5 秒** |
-| 预计耗时（5篇） | **25-30 秒** |
-
-**返回信息：**
-
-| 字段 | 说明 |
-|------|------|
-| **summary** | 批量读取的统计信息 |
-| **articles** | 每篇文章的内容和状态 |
-| **note** | 如有跳过的文章，会说明原因 |
-
-**注意事项：**
-
-- 超出 5 篇的部分会被自动跳过
-- 单篇失败不影响其他篇的读取
-- 篇数越多耗时越长，请耐心等待
+每次只处理前 5 个 URL。`summary.skipped` 显示跳过数，`articles` 分别记录成功或失败。单篇和批量都支持 `provider` 及 `timeout`（每次请求默认 30 秒，范围 10～60 秒）。Jina 请求间隔至少 5 秒。网址会发给读取服务，请勿传入私有或带密钥的链接。登录或付费页面可能无法完整读取。
 
 ---
 
 ## 通知推送
 
+<a id="get_notification_channels"></a>
+
 ### Q21: 如何通过 MCP 发送通知消息？
 
-**你可以这样问：**
+> 哪些通知渠道已配置？先不要发送。
 
-- "查看当前配置了哪些通知渠道"
-- "发送一条测试消息到所有渠道"
-- "把这段内容推送到飞书"
-- "发送今天的新闻摘要到钉钉和 Telegram"
+`get_notification_channels()`
 
-**支持的通知渠道（9 个）：**
+检查下列 9 个渠道的配置状态和来源。使用 `config/config.yaml` 的 `notification.channels` 或进程环境变量。本地也可从项目根目录 `.env` 加载。检测到配置后仍需核实目标账号。
 
-| 渠道 | 消息格式 | 配置来源 |
-|------|---------|---------|
-| **飞书** (feishu) | 纯文本 | `FEISHU_WEBHOOK_URL` |
-| **钉钉** (dingtalk) | Markdown | `DINGTALK_WEBHOOK_URL` |
-| **企业微信** (wework) | Markdown | `WEWORK_WEBHOOK_URL` |
-| **Telegram** | HTML | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` |
-| **Email** | HTML | `EMAIL_FROM` + `EMAIL_PASSWORD` + `EMAIL_TO` |
-| **ntfy** | Markdown | `NTFY_SERVER_URL` + `NTFY_TOPIC` |
-| **Bark** | Markdown | `BARK_URL` |
-| **Slack** | mrkdwn | `SLACK_WEBHOOK_URL` |
-| **通用 Webhook** | Markdown | `GENERIC_WEBHOOK_URL` |
+| 渠道 | 消息格式 | 环境变量 |
+| --- | --- | --- |
+| `feishu` | text | `FEISHU_WEBHOOK_URL` |
+| `dingtalk` | Markdown | `DINGTALK_WEBHOOK_URL` |
+| `wework` | Markdown / text | `WEWORK_WEBHOOK_URL` |
+| `telegram` | HTML | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` |
+| `email` | HTML | `EMAIL_FROM` + `EMAIL_PASSWORD` + `EMAIL_TO` |
+| `ntfy` | Markdown | `NTFY_TOPIC` |
+| `bark` | Markdown | `BARK_URL` |
+| `slack` | mrkdwn | `SLACK_WEBHOOK_URL` |
+| `generic_webhook` | Markdown / JSON | `GENERIC_WEBHOOK_URL` |
 
-**配置方式：**
+<a id="get_channel_format_guide"></a>
 
-- 在 `config.yaml` 的 `notification.channels` 中配置对应渠道
-- 或在 `.env` 文件中设置对应的环境变量（优先级更高）
-- 两种方式会自动合并，`.env` 中的值会覆盖 `config.yaml` 中的值
+### Q21.1 · Telegram 支持哪些排版？先按要求写一份草稿。
 
-**两个工具：**
+`get_channel_format_guide(channel="telegram")`
 
-| 工具 | 功能 | 示例问法 |
-|------|------|---------|
-| `get_notification_channels` | 检测已配置的渠道及状态 | "查看通知渠道配置" |
-| `send_notification` | 发送消息到指定或全部渠道 | "发送消息到飞书" |
+省略 `channel` 可查看全部渠道的格式、限制和排版建议。此步骤不会发消息。
 
-**典型使用流程：**
+<a id="send_notification"></a>
 
-1. 先查看渠道状态："查看当前配置了哪些通知渠道"
-2. 确认渠道可用后发送："把以下内容推送到钉钉：今日热点摘要..."
-3. 或指定多个渠道："发送到飞书和 Telegram"
-4. 不指定渠道则发送到所有已配置渠道
+### Q21.2 · 确认内容后，只把这条消息发到 Telegram。
 
-**消息格式：**
+`send_notification(message="**TrendRadar**", title="TrendRadar", channels=["telegram"])`
 
-- 工具接受 **Markdown 格式** 的消息内容
-- 自动按各渠道要求转换格式（飞书转纯文本、Telegram 转 HTML、Slack 转 mrkdwn 等）
-- 无需手动处理格式差异
-
-**多账号支持：**
-
-- 配置值中用 `;` 分隔多个 URL/Token 即可发送到多个账号
-- 例如：`FEISHU_WEBHOOK_URL=url1;url2` 会同时发送到两个飞书群
+**实际发送**。`message` 接受 Markdown，`title` 可选。`channels` 省略或传空列表会发到**全部已配置渠道**。服务会转换格式并按渠道限制拆分长消息。多个 Webhook 地址用 `;` 分隔，Telegram 的令牌和聊天 ID 按位置一一对应。检查各渠道的返回状态后再决定是否重试。
 
 ---
 
@@ -879,7 +896,6 @@
 
 **注意**: AI 仍可能根据上下文调整展示方式。
 
-
 ### 2. 如何组合使用多个工具？
 
 **示例：深度分析某个话题**
@@ -894,3 +910,4 @@
 2. 查找历史："查找上周与'iPhone'相关的历史新闻"
 3. 找相似报道："找出和'iPhone 发布会'相似的新闻"
 
+[↑ TrendRadar](README.md) · [MCP Server](mcp_server/server.py)

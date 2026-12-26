@@ -1,71 +1,81 @@
 <div align="center" id="trendradar">
 
-<a href="https://github.com/sansan0/TrendRadar" title="TrendRadar">
-  <img src="/_image/banner.webp" alt="TrendRadar Banner" width="80%">
-</a>
+<!-- sync:banner:start -->
+<p align="center">
+  <a href="https://github.com/sansan0/TrendRadar" title="TrendRadar">
+    <img src="_image/banner.webp" alt="TrendRadar – News briefings tailored to your interests" width="100%">
+  </a>
+</p>
+<!-- sync:banner:end -->
 
-最快<strong>30秒</strong>部署的热点助手 —— 告别无效刷屏，只看真正关心的新闻资讯
+最快 <strong>30 秒</strong>部署的热点助手 —— 告别无效刷屏，只看真正关心的新闻资讯
 
+<!-- sync:site-links:start -->
 <a href="https://trendradar.sandev.cc/zh/" title="TrendRadar 官方网站"><strong>🌐 官方网站</strong></a> · <a href="https://trendradar.sandev.cc/zh/docs/quick-start/" title="TrendRadar 官网文档"><strong>📖 官网文档</strong></a> · <a href="https://trendradar.sandev.cc/zh/docs/self-hosted-sources/" title="AI 自建热榜数据源"><strong>AI 自建热榜数据源</strong></a>
+<!-- sync:site-links:end -->
 
+<!-- sync:feature-badges:start -->
+[![RSS 订阅聚合](https://img.shields.io/badge/RSS-%E8%AE%A2%E9%98%85%E8%81%9A%E5%90%88-CB4103?style=flat&labelColor=34495E&logo=rss&logoColor=white)](#rss-订阅源支持v450-新增)
+[![联网搜索 主题追踪](https://img.shields.io/badge/%E8%81%94%E7%BD%91%E6%90%9C%E7%B4%A2-%E4%B8%BB%E9%A2%98%E8%BF%BD%E8%B8%AA-0065E4?style=flat&labelColor=34495E)](#联网搜索支持v6120-新增)
+[![AI 智能筛选](https://img.shields.io/badge/AI-%E6%99%BA%E8%83%BD%E7%AD%9B%E9%80%89-4F46E5?style=flat&labelColor=34495E)](#ai-智能筛选新闻v650-新增)
+[![AI 分析推送](https://img.shields.io/badge/AI-%E5%88%86%E6%9E%90%E6%8E%A8%E9%80%81-7C3AED?style=flat&labelColor=34495E)](#ai-分析推送v500-新增)
+[![MCP 对话分析](https://img.shields.io/badge/MCP-%E5%AF%B9%E8%AF%9D%E5%88%86%E6%9E%90-C52477?style=flat&labelColor=34495E)](#mcp-clients)
+
+[![企业微信 通知](https://img.shields.io/badge/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1-%E9%80%9A%E7%9F%A5-DDE7EF?style=flat&labelColor=34495E)](#wework)
+[![个人微信 通知](https://img.shields.io/badge/%E4%B8%AA%E4%BA%BA%E5%BE%AE%E4%BF%A1-%E9%80%9A%E7%9F%A5-DDE7EF?style=flat&labelColor=34495E)](#personal-wechat)
+[![飞书 通知](https://img.shields.io/badge/%E9%A3%9E%E4%B9%A6-%E9%80%9A%E7%9F%A5-DDE7EF?style=flat&labelColor=34495E)](#feishu)
+[![钉钉 通知](https://img.shields.io/badge/%E9%92%89%E9%92%89-%E9%80%9A%E7%9F%A5-DDE7EF?style=flat&labelColor=34495E)](#dingtalk)
+[![Telegram 通知](https://img.shields.io/badge/Telegram-%E9%80%9A%E7%9F%A5-DDE7EF?style=flat&labelColor=34495E)](#telegram)
+[![邮件 通知](https://img.shields.io/badge/%E9%82%AE%E4%BB%B6-%E9%80%9A%E7%9F%A5-DDE7EF?style=flat&labelColor=34495E)](#email)
+[![ntfy 通知](https://img.shields.io/badge/ntfy-%E9%80%9A%E7%9F%A5-DDE7EF?style=flat&labelColor=34495E)](#ntfy)
+[![Bark 通知](https://img.shields.io/badge/Bark-%E9%80%9A%E7%9F%A5-DDE7EF?style=flat&labelColor=34495E)](#bark)
+[![Slack 通知](https://img.shields.io/badge/Slack-%E9%80%9A%E7%9F%A5-DDE7EF?style=flat&labelColor=34495E)](#slack)
+[![通用 Webhook 通知](https://img.shields.io/badge/%E9%80%9A%E7%94%A8_Webhook-%E9%80%9A%E7%9F%A5-DDE7EF?style=flat&labelColor=34495E)](#generic-webhook)
+
+[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-4F46E5?style=flat&logo=githubactions&logoColor=white)](#github-actions)
+[![Docker](https://img.shields.io/badge/Docker-0065E4?style=flat&logo=docker&logoColor=white)](#6-docker-部署)
+[![本地运行](https://img.shields.io/badge/%E6%9C%AC%E5%9C%B0%E8%BF%90%E8%A1%8C-027968?style=flat&logo=python&logoColor=white)](#local-deploy)
+[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-4F46E5?style=flat&logo=github&logoColor=white)](#网页部署)
+[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-CB4103?style=flat&logo=cloudflare&logoColor=white)](#cloudflare-deploy)
+<!-- sync:feature-badges:end -->
+
+<!-- sync:rank-badges:start -->
 <a href="https://trendshift.io/repositories/14726?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-14726" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14726/monthly" alt="sansan0%2FTrendRadar | Trendshift" width="250" height="55"/></a>
 <a href="https://www.star-history.com/?type=date&repos=sansan0%2Ftrendradar" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sansan0/trendradar&theme=dark" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=sansan0/trendradar" width="196" height="55" /></picture></a>
+<!-- sync:rank-badges:end -->
 
-
-[![GitHub Stars](https://img.shields.io/github/stars/sansan0/TrendRadar?style=flat-square&logo=github&color=yellow)](https://github.com/sansan0/TrendRadar/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/sansan0/TrendRadar?style=flat-square&logo=github&color=blue)](https://github.com/sansan0/TrendRadar/network/members)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v6.13.0-blue.svg)](https://github.com/sansan0/TrendRadar)
-[![MCP](https://img.shields.io/badge/MCP-v5.0.0-green.svg)](https://github.com/sansan0/TrendRadar)
-[![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar?style=flat-square&logo=docker&logoColor=white&label=TrendRadar%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar)
-[![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar-mcp?style=flat-square&logo=docker&logoColor=white&label=MCP%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar-mcp)
-[![RSS](https://img.shields.io/badge/RSS-订阅源支持-orange.svg?style=flat-square&logo=rss&logoColor=white)](#rss-订阅源支持v450-新增)
-[![联网搜索](https://img.shields.io/badge/联网搜索-定向主题追踪-F59E0B.svg?style=flat-square)](#联网搜索支持v6120-新增)
-[![AI翻译](https://img.shields.io/badge/AI-多语言推送-purple.svg?style=flat-square)](#ai-多语言翻译v520-新增)
-[![MCP Support](https://img.shields.io/badge/MCP-AI分析支持-FF6B6B?style=flat-square&logo=ai&logoColor=white)](#-mcp-客户端)
-[![AI分析推送](https://img.shields.io/badge/AI-分析推送-FF6B6B?style=flat-square&logo=openai&logoColor=white)](#ai-分析推送v500-新增)
-[![AI智能筛选](https://img.shields.io/badge/AI-智能筛选新闻-9B59B6?style=flat-square&logo=openai&logoColor=white)](#ai-智能筛选新闻v650-新增)
-
-[![企业微信通知](https://img.shields.io/badge/企业微信-通知-00D4AA?style=flat-square)](https://work.weixin.qq.com/)
-[![个人微信通知](https://img.shields.io/badge/个人微信-通知-00D4AA?style=flat-square)](https://weixin.qq.com/)
-[![Telegram通知](https://img.shields.io/badge/Telegram-通知-00D4AA?style=flat-square)](https://telegram.org/)
-[![dingtalk通知](https://img.shields.io/badge/钉钉-通知-00D4AA?style=flat-square)](#)
-[![飞书通知](https://img.shields.io/badge/飞书-通知-00D4AA?style=flat-square)](https://www.feishu.cn/)
-[![邮件通知](https://img.shields.io/badge/Email-通知-00D4AA?style=flat-square)](#)
-[![ntfy通知](https://img.shields.io/badge/ntfy-通知-00D4AA?style=flat-square)](https://github.com/binwiederhier/ntfy)
-[![Bark通知](https://img.shields.io/badge/Bark-通知-00D4AA?style=flat-square)](https://github.com/Finb/Bark)
-[![Slack通知](https://img.shields.io/badge/Slack-通知-00D4AA?style=flat-square)](https://slack.com/)
-[![通用Webhook](https://img.shields.io/badge/通用-Webhook-607D8B?style=flat-square&logo=webhook&logoColor=white)](#)
-
-
-[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-自动化-2088FF?style=flat-square&logo=github-actions&logoColor=white)](#-快速开始)
-[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-部署-4285F4?style=flat-square&logo=github&logoColor=white)](https://sansan0.github.io/TrendRadar)
-[![Docker](https://img.shields.io/badge/Docker-部署-2496ED?style=flat-square&logo=docker&logoColor=white)](#6-docker-部署)
-[![本地部署](https://img.shields.io/badge/本地-部署-28A745?style=flat-square&logo=python&logoColor=white)](#local-deploy)
-[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-部署-F38020?style=flat-square&logo=cloudflare&logoColor=white)](#cloudflare-deploy)
+<!-- sync:core-badges:start -->
+[![GitHub Stars](https://img.shields.io/github/stars/sansan0/TrendRadar?style=flat&labelColor=34495E&logo=github&logoColor=white&color=FFC21A)](https://github.com/sansan0/TrendRadar/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/sansan0/TrendRadar?style=flat&labelColor=34495E&logo=github&logoColor=white&color=4DE4BD)](https://github.com/sansan0/TrendRadar/network/members)
+[![Follow @heysandev on X](https://img.shields.io/badge/follow-heysandev-D7373F?style=flat-square&logo=x&logoColor=white)](https://x.com/heysandev)
+<br>
+[![License](https://img.shields.io/badge/license-GPL--3.0-DDE7EF.svg?style=flat&labelColor=34495E)](LICENSE)
+[![Version](https://img.shields.io/badge/version-v6.13.0-7C3AED.svg?style=flat&labelColor=34495E)](https://github.com/sansan0/TrendRadar)
+[![MCP](https://img.shields.io/badge/MCP-v5.0.0-C52477.svg?style=flat&labelColor=34495E)](#mcp-clients)
+[![TrendRadar Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar?style=flat&labelColor=34495E&color=58D5FF&logo=docker&logoColor=white&label=TrendRadar%20Pulls)](https://hub.docker.com/r/wantcat/trendradar)
+[![MCP Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar-mcp?style=flat&labelColor=34495E&color=58D5FF&logo=docker&logoColor=white&label=MCP%20Pulls)](https://hub.docker.com/r/wantcat/trendradar-mcp)
+<!-- sync:core-badges:end -->
 
 </div>
 
+<!-- sync:lang-bar:start -->
 <div align="center">
 
-**中文** | **[English](README-EN.md)**
+简体中文 | [繁體中文](README-ZH-TW.md) | [English](README-EN.md) | [한국어](README-KO.md) | [日本語](README-JA.md) | [Türkçe](README-TR.md) | [Русский](README-RU.md) | [Deutsch](README-DE.md)
 
 </div>
-
-> 本项目以轻量，易部署为目标
-
-<br>
+<!-- sync:lang-bar:end -->
 
 ## 📑 快速导航
 
-> 💡 **点击下方链接**可快速跳转到对应章节。部署推荐从「**快速开始**」入手，需要详细自定义请看「**配置详解**」
+首次部署请看[快速开始](#-快速开始)，自定义新闻来源、筛选规则和推送时间请看[配置详解](#配置详解)。
 
 <div align="center">
 
 |   |   |   |
 |:---:|:---:|:---:|
 | [🚀 **快速开始**](#-快速开始) | [AI 智能分析](#-ai-智能分析) | [⚙️ **配置详解**](#配置详解) |
-| [Docker部署](#6-docker-部署) / [本地部署](#local-deploy) | [MCP客户端](#-mcp-客户端) | [📝 **更新日志**](#-更新日志) |
+| [Docker部署](#6-docker-部署) / [本地部署](#local-deploy) | [MCP 客户端](#mcp-clients) / [使用问答](README-MCP-FAQ.md) | [📝 **更新日志**](#-更新日志) |
 | [🎯 **核心功能**](#-核心功能) | [💬 **社区交流**](#community) | [📚 **项目相关**](#-项目相关) |
 
 </div>
@@ -215,6 +225,7 @@
 > **友情提示**：
 > 本项目为开源分享，非商业产品。把作者当朋友而非客服，沟通效率会更高哦！
 
+<!-- sync:community-qr:start -->
 <div align="center">
 
 | 公众号关注 | QQ 群交流 |
@@ -222,6 +233,7 @@
 | <img src="_image/weixin.png" width="500" title="硅基茶水间"/> | <img src="_image/qq-group.png" alt="TrendRadar QQ 群二维码，群号 1007671021" width="150"/> |
 
 </div>
+<!-- sync:community-qr:end -->
 
 <br>
 
@@ -745,7 +757,7 @@
 
 - 修复邮件发送 SSL/TLS 端口配置逻辑错误
 - 优化邮箱服务商（QQ/163/126）默认使用 465 端口（SSL）
-- **新增 Docker 环境变量支持**：核心配置项（`enable_crawler`、`report_mode`、`push_window` 等）支持通过环境变量覆盖，解决 NAS 用户修改配置文件不生效的问题（详见 [🐳 Docker 部署](#-docker-部署) 章节）
+- **新增 Docker 环境变量支持**：核心配置项（`enable_crawler`、`report_mode`、`push_window` 等）支持通过环境变量覆盖，解决 NAS 用户修改配置文件不生效的问题（详见 [🐳 Docker 部署](#6-docker-部署) 章节）
 
 
 ### 2025/10/26 - mcp-v1.0.1
@@ -1020,6 +1032,8 @@ frequency_words.txt 文件增加了一个【必须词】功能，使用 + 号
 
 ## ✨ 核心功能
 
+[RSS 订阅](#rss-订阅源支持v450-新增) · [联网搜索](#联网搜索支持v6120-新增) · [AI 智能筛选](#ai-智能筛选新闻v650-新增) · [多语言翻译](#ai-多语言翻译v520-新增) · [AI 分析推送](#ai-分析推送v500-新增) · [MCP 客户端](#mcp-clients)
+
 ### **全网热点聚合**
 
 - 知乎
@@ -1036,7 +1050,7 @@ frequency_words.txt 文件增加了一个【必须词】功能，使用 + 号
 
 默认监控 11 个主流平台，也可自行增加额外的平台
 
-> 💡 详细配置教程见 [配置详解 - 平台配置](#1-平台配置)
+> 💡 详细配置教程见 [配置详解 - 平台配置](#1-我要看哪些平台)
 
 ### **RSS 订阅源支持**（v4.5.0 新增）
 
@@ -1071,7 +1085,7 @@ frequency_words.txt 文件增加了一个【必须词】功能，使用 + 号
 
 👉 **在线体验**：[https://sansan0.github.io/TrendRadar/](https://sansan0.github.io/TrendRadar/)
 
-<img src="/_image/editor.png" alt="可视化配置编辑器" width="80%">
+<img src="_image/editor.png" alt="可视化配置编辑器" width="80%">
 
 ### **智能推送策略**
 
@@ -1088,7 +1102,7 @@ frequency_words.txt 文件增加了一个【必须词】功能，使用 + 号
 > - 想看完整榜单趋势 → 用 `current`（当前榜单）
 > - 需要每日汇总报告 → 用 `daily`（当日汇总）
 >
-> 详细对比和配置教程见 [配置详解 - 推送模式详解](#3-推送模式详解)
+> 详细对比和配置教程见 [配置详解 - 推送模式详解](#3-推送模式选哪个)
 
 **附加功能**（可选）：
 
@@ -1127,7 +1141,7 @@ frequency_words.txt 文件增加了一个【必须词】功能，使用 + 号
 filter:
   method: ai          # keyword（默认）| ai
 ai_filter:
-  min_score: 6         # 推送最低分数阈值（1-10）
+  min_score: 0.7       # 推送最低分数阈值（0.0～1.0）
 ```
 
 > 💡 AI 筛选与 AI 分析/翻译共享模型配置，只需配置一次 `ai.api_key`
@@ -1148,11 +1162,13 @@ ai_filter:
 
 不再被各个平台的算法牵着走，TrendRadar 会重新整理全网热搜
 
-> 💡 三个比例可以调整，详见 [配置详解 - 热点权重调整](#4-热点权重调整)
+> 💡 三个比例可以调整，详见 [配置详解 - 热点权重调整](#4-调整热点算法)
 
 ### **多渠道多账号推送**
 
-支持**企业微信**(+ 微信推送方案)、**飞书**、**钉钉**、**Telegram**、**邮件**、**ntfy**、**Bark**、**Slack**、**通用 Webhook**（可对接 Discord、IFTTT 等任意平台），消息直达手机和邮箱
+通过[企业微信](https://work.weixin.qq.com/)、[飞书](https://www.feishu.cn/)、[钉钉](#dingtalk)、[Telegram](https://telegram.org/)、[邮件](#email)、[ntfy](https://github.com/binwiederhier/ntfy)、[Bark](https://github.com/Finb/Bark) 或 [Slack](https://slack.com/) 接收简报。
+
+企业微信应用还可以推送到[个人微信](https://weixin.qq.com/)。接入 Discord、IFTTT 等平台可使用[通用 Webhook](#generic-webhook)。
 
 > 💡 详细配置教程见 [推送到多个群/设备](#10-推送到多个群设备)
 
@@ -1204,10 +1220,12 @@ ai_translation:
 > 💡 详细说明见 [数据保存在哪里？](#11-数据保存在哪里)
 
 ### **多端部署**
-- **GitHub Actions**：定时自动爬取 + 远程云存储（需签到续期）
-- **Docker 部署**：支持多架构容器化运行，数据本地存储
-- **本地运行**：Windows/Mac/Linux 直接运行
 
+- [GitHub Actions](#-快速开始) 定时采集新闻，数据存入远程云存储，需定期签到续期。
+- [Docker 部署](#6-docker-部署) 支持多种处理器架构，数据保存在本地。
+- [本地运行](#local-deploy) 支持 Windows、macOS 和 Linux。
+
+如需在线阅读报告，可将生成的网页部署到 [GitHub Pages](#网页部署) 或 [Cloudflare Pages](#cloudflare-deploy)。
 
 ### **AI 分析推送（v5.0.0 新增）**
 
@@ -1248,7 +1266,7 @@ ai_translation:
 
 > **部署方式**：点击 **Use this template** 创建仓库，可部署到 Cloudflare Pages 或 GitHub Pages 等静态托管平台。
 >
-> **💡 提示**：启用 GitHub Pages 可获得在线访问地址，进入仓库 Settings → Pages 即可开启。[效果预览](https://sansan0.github.io/TrendRadar/)
+> **💡 提示**：启用 GitHub Pages 可获得在线访问地址，进入仓库 Settings → Pages 即可开启。
 >
 > ⚠️ 原 GitHub Actions 自动存储功能已下线（该方案曾导致 GitHub 服务器负载过高，影响平台稳定性）。
 
@@ -1350,6 +1368,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
    > - Mac 用户可使用 `bash setup-mac.sh`
    > - 运行前请先编辑 `config/config.yaml` 填写推送渠道等配置，参考下方的基础配置流程
 
+<a id="github-actions"></a>
+
 ### 1️⃣ 第一步：获取项目代码
 
    点击本仓库页面右上角的绿色 **[Use this template]** 按钮 → 选择 "Create a new repository"。
@@ -1381,6 +1401,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
 
    <br>
 
+   <a id="wework"></a>
+
    <details>
    <summary>👉 点击展开：<strong>企业微信机器人</strong>（配置最简单最迅速）</summary>
    <br>
@@ -1401,6 +1423,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
 
    #### PC 端设置流程类似
    </details>
+
+   <a id="personal-wechat"></a>
 
    <details>
    <summary>👉 点击展开：<strong>个人微信推送</strong>（基于企业微信应用，推送到个人微信）</summary>
@@ -1432,6 +1456,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
    - 纯文本格式会自动去除所有 markdown 语法（粗体、链接等）
 
    </details>
+
+   <a id="feishu"></a>
 
    <details>
    <summary>👉 点击展开：<strong>飞书机器人</strong>（消息显示相对友好）</summary>
@@ -1479,6 +1505,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
 
    </details>
 
+   <a id="dingtalk"></a>
+
    <details>
    <summary>👉 点击展开：<strong>钉钉机器人</strong></summary>
    <br>
@@ -1508,6 +1536,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
 
    **注意**：移动端只能接收消息，无法创建新机器人。
    </details>
+
+   <a id="telegram"></a>
 
    <details>
    <summary>👉 点击展开：<strong>Telegram Bot</strong></summary>
@@ -1547,6 +1577,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
       - `TELEGRAM_BOT_TOKEN`：填入第 1 步获得的 Bot Token
       - `TELEGRAM_CHAT_ID`：填入第 2 步获得的 Chat ID
    </details>
+
+   <a id="email"></a>
 
    <details>
    <summary>👉 点击展开：<strong>邮件推送</strong>（支持所有主流邮箱）</summary>
@@ -1647,6 +1679,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
    - EMAIL_TO="user1@example.com,user2@example.com,user3@example.com"
 
    </details>
+
+   <a id="ntfy"></a>
 
    <details>
    <summary>👉 点击展开：<strong>ntfy 推送</strong>（开源免费，支持自托管）</summary>
@@ -1767,6 +1801,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
 
    </details>
 
+   <a id="bark"></a>
+
    <details>
    <summary>👉 点击展开：<strong>Bark 推送</strong>（iOS 专属，简洁高效）</summary>
    <br>
@@ -1824,6 +1860,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
    - [Bark Server 自建教程](https://github.com/Finb/bark-server)
 
    </details>
+
+   <a id="slack"></a>
 
    <details>
    <summary>👉 点击展开：<strong>Slack 推送</strong></summary>
@@ -1894,7 +1932,7 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
    3. **配置到 TrendRadar**：
       - **GitHub Actions**：将 URL 添加到 GitHub Secrets 中的 `SLACK_WEBHOOK_URL`
       - **本地测试**：将 URL 填入 `config/config.yaml` 的 `slack_webhook_url` 字段
-      - **Docker 部署**：将 URL 添加到 `docker/.env` 文件的 `SLACK_WEBHOOK_URL` 变量
+      - **Docker 部署**：通过 Compose 环境变量 `SLACK_WEBHOOK_URL` 传入该 URL
 
    ---
 
@@ -1922,6 +1960,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
    - [Slack API 应用管理](https://api.slack.com/apps)
 
    </details>
+
+   <a id="generic-webhook"></a>
 
    <details>
    <summary>👉 点击展开：<strong>通用 Webhook 推送</strong>（支持 Discord、Matrix、IFTTT 等）</summary>
@@ -1968,14 +2008,22 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
    - `{content}` - 消息内容
 
    **模板示例**：
+
+   默认格式（留空时使用）
+
    ```json
-   # 默认格式（留空时使用）
    {"title": "{title}", "content": "{content}"}
+   ```
 
-   # Discord 格式
+   Discord 格式
+
+   ```json
    {"content": "{content}"}
+   ```
 
-   # 自定义格式
+   自定义格式
+
+   ```json
    {"text": "{content}", "username": "TrendRadar"}
    ```
 
@@ -2039,6 +2087,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
 ### 5️⃣ 第五步：远程云存储 & 签到配置
 
    **v4.0.0 重要变更**：引入「活跃度检测」机制，GitHub Actions 需定期签到以维持运行。
+
+   > ⚠️ [Check In](.github/workflows/clean-crawler.yml) 还会删除本仓库其他工作流运行记录。执行前请先保存需要的日志和产物。若 **Get Hot News** 已因到期被停用，签到后还需在 Actions 中重新启用。
 
    - **运行周期**：有效期为 **7 天**，倒计时结束后服务将自动挂起。
    - **续期方式**：在 Actions 页面手动触发 "Check In" workflow，即可重置 7 天有效期。
@@ -2629,9 +2679,9 @@ report:
 > 3. 监控平台数量较少
 >
 > **解决方案：**
-> - 方案1：👉 [优化关键词配置](#2-关键词配置) - 调整关键词的精准度，增加或修改监控词汇
+> - 方案1：👉 [优化关键词配置](#2-我关心什么内容) - 调整关键词的精准度，增加或修改监控词汇
 > - 方案2：切换推送模式 - 改用 `current` 或 `daily` 模式，可以定时接收推送
-> - 方案3：👉 [增加监控平台](#1-平台配置) - 添加更多新闻平台，扩大信息来源
+> - 方案3：👉 [增加监控平台](#1-我要看哪些平台) - 添加更多新闻平台，扩大信息来源
 
 </details>
 
@@ -2809,13 +2859,13 @@ TrendRadar 提供两个独立的 Docker 镜像，可根据需求选择部署：
    | `config/ai_interests.txt` | **AI 兴趣过滤** | 中 | 定义 AI 基于兴趣自动过滤新闻的规则 |
    | `config/ai_filter/` | **AI 过滤提示词** | 低 | AI 过滤模块的内部提示词（一般无需修改） |
    | `config/custom/` | **用户自定义扩展** | 按需 | `custom/ai/` 放自定义 AI 提示词，`custom/keyword/` 放自定义关键词文件 |
-   | `docker/.env` | **敏感信息 + Docker 特有配置** | 低 | webhook URLs、API Key、S3 密钥、定时任务等，**不会被 git 追踪** |
+   | `docker/.env` | **Compose 默认配置** | 低 | 此文件已纳入 Git 版本控制，请勿提交真实凭据。 |
 
    > 💡 **分工要点**：
    > - **功能行为** → 改 `config.yaml`（如开启/关闭某个平台、调整推送模式）
    > - **关注内容** → 改 `frequency_words.txt`（如添加新的关注关键词）
    > - **AI 输出风格** → 改 `ai_analysis_prompt.txt` 或 `ai_translation_prompt.txt`
-   > - **密钥与凭证** → 改 `docker/.env`（API Key、Webhook URL 等敏感信息统一放这里）
+   > - **密钥与凭证** → 使用宿主机环境变量，或将密钥保存在 Git 忽略的 `docker/.env.local`。使用该文件时，在 `docker/` 目录执行的每条 Compose 命令都要加上 `--env-file .env.local`，例如 `docker compose --env-file .env.local up -d`。
    > - **个性化扩展** → 使用 `config/custom/` 目录，避免直接修改默认配置被升级覆盖
 
    > 💡 **配置修改生效**：修改 `config.yaml` 后，执行 `docker compose up -d` 重启容器即可生效
@@ -2837,7 +2887,7 @@ TrendRadar 提供两个独立的 Docker 镜像，可根据需求选择部署：
    **配置优先级**：环境变量 > config.yaml
 
    **使用方法**：
-   - 修改 `.env` 文件，填写需要的配置
+   - 在本地环境文件或终端中设置需要的变量
    - 或在 NAS/群晖 Docker 管理界面的"环境变量"中直接添加
    - 重启容器后生效：`docker compose up -d`
 
@@ -3078,7 +3128,7 @@ flowchart TB
 
 **快速启动**：
 
-如果已按照 [方式一：使用 docker compose](#方式一使用-docker-compose推荐) 完成部署，只需启动 MCP 服务：
+如果已按照 [Docker 部署](#6-docker-部署) 完成部署，只需启动 MCP 服务：
 
 ```bash
 cd TrendRadar/docker
@@ -3114,7 +3164,7 @@ docker run -d --name trendradar-mcp `
 
 Compose 默认将容器内的 `3333` 端口发布到宿主机 `127.0.0.1:3333`。`MCP_PORT` 只调整宿主机端口。同机 Nginx 反向代理可保留 `MCP_HOST=127.0.0.1`，仅对外提供 HTTPS。
 
-在运行 Compose 的环境或服务器的 `docker/.env` 中设置随机的 `MCP_HTTP_TOKEN`，然后执行 `docker compose up -d --force-recreate trendradar-mcp`。单独使用 `docker run` 时从环境传入 `-e MCP_HTTP_TOKEN`。令牌留空时关闭认证。启用后，客户端每次请求都要携带 `Authorization: Bearer <令牌>`。请勿把令牌放在 URL 中或提交到仓库。详见[远程访问、Nginx 配置和 SSH 隧道](mcp_doc/MCP_USER_GUIDE.md#远程访问)。
+在运行 Compose 的环境中设置随机的 `MCP_HTTP_TOKEN`，然后执行 `docker compose up -d --force-recreate trendradar-mcp`。单独使用 `docker run` 时从环境传入 `-e MCP_HTTP_TOKEN`。令牌留空时关闭认证。启用后，客户端每次请求都要携带 `Authorization: Bearer <令牌>`。请勿把令牌放在 URL 中或提交到仓库。详见[远程访问、Nginx 配置和 SSH 隧道](mcp_doc/MCP_USER_GUIDE.md#远程访问)。
 
 **验证服务**：
 
@@ -3182,7 +3232,7 @@ display:
 
 | 我想调整什么 | 修改哪个参数 | 默认值 | 说明 |
 |-------------|-------------|-------|------|
-| **推送模式** | `mode` | `daily` | 决定推送时机和内容，详见 [推送模式详解](#3-推送模式详解) |
+| **推送模式** | `mode` | `daily` | 决定推送时机和内容，详见 [推送模式详解](#3-推送模式选哪个) |
 | **分组方式** | `display_mode` | `keyword` | `keyword`=按关键词分组(如"AI")，`platform`=按平台分组(如"微博") |
 | **高亮重点** | `rank_threshold` | `5` | 排名在前 5 的新闻会**加粗**显示，一眼看到最火的 |
 | **排序规则** | `sort_by_position_first` | `false` | `false`=热度高的排前面，`true`=你配置的词排前面 |
@@ -3494,7 +3544,7 @@ app:
 
 #### 怎么开启 AI 分析？
 
-GitHub Actions 使用 GitHub Secrets，Docker Compose 使用 `docker/.env`，源码运行时可以在项目根目录的 `.env` 设置。进程已有的环境变量优先于本地 `.env`，未覆盖的配置沿用 `config/config.yaml`。
+GitHub Actions 使用 GitHub Secrets，Docker Compose 使用宿主机环境变量，源码运行时可以在项目根目录的 `.env` 设置。进程已有的环境变量优先于本地 `.env`，未覆盖的配置沿用 `config/config.yaml`。
 
 **常用配置项**
 
@@ -3569,8 +3619,8 @@ ai_translation:
 **第 1 步：准备 API Key**
 
 默认使用 **DeepSeek 原生网页搜索接口**（架构已支持后续扩展其他搜索引擎）：
-- 如果你已经配置了 DeepSeek 的 `AI_API_KEY`，**联网搜索会自动复用它**，不需要额外填一遍。
-- 如果你想单独指定一个搜索专用的 Key，可在 GitHub Secrets / `.env` 中添加 `WEB_SEARCH_API_KEY`（或 `DEEPSEEK_API_KEY`，也可在 `config/config.yaml` 里填入 `web_search.providers.deepseek.api_key`）。
+- 当 AI 模型使用 DeepSeek 时，搜索可复用 `AI_API_KEY`。仓库的爬虫工作流和爬虫容器都已传入这个变量。
+- 要单独配置搜索密钥，本地运行时可在项目根目录的 `.env` 设置 `WEB_SEARCH_API_KEY` 或 `DEEPSEEK_API_KEY`。使用 GitHub Actions 时，还需将对应 Secret 映射到爬虫步骤的 `env`。使用 Compose 时，在需要搜索的服务下通过 `environment` 显式传入，MCP 实时搜索需单独传给 `trendradar-mcp`。请勿提交真实密钥。
 
 **第 2 步：在 `config/search_queries.txt` 里写你想搜的主题**
 
@@ -3629,31 +3679,13 @@ web_search:
 
 ## ✨ AI 智能分析
 
-TrendRadar v3.0.0 新增了基于 **MCP (Model Context Protocol)** 的 AI 分析功能，让你可以通过自然语言与新闻数据对话，进行深度分析。**mcp-v4.2.0 起已全面支持联网搜索历史查询、按需实时全网搜索与 DeepSeek 网页正文读取**（共提供 31 个 MCP 工具与 5 个配置资源）。
+TrendRadar MCP Server **v5.0.0** 提供 [31 个工具和 5 个资源](README-MCP-FAQ.md)，可在支持 MCP（Model Context Protocol）的客户端里查阅本地新闻、比较跨平台报道，也可以按需联网搜索。
 
+### ⚠️ 第一次查询前
 
-### ⚠️ 使用前必读
-
-
-**重要提示：本地分析数据 + 按需实时联网搜索**
-
-- 热榜和 RSS 分析默认查询你**本地已积累的新闻数据**（存储在 `output` 文件夹中，含 `news/`、`rss/`、`search/` 三类数据库）；
-- 如果你配置了 DeepSeek API Key，AI 还可以通过 `live_web_search` 按需发起实时全网搜索，并通过 `read_article`（支持 DeepSeek Fetch）抓取网页完整正文。
-
-
-#### 使用说明：
-
-1. **项目自带测试数据**：`output` 目录默认包含 **2025-12-21～2025-12-27** 一周的热榜新闻数据，可用于快速体验 AI 功能
-
-2. **查询限制**：
-   - ✅ 只能查询已有日期范围内的数据（12月21-27日，共7天）
-   - ❌ 无法查询实时新闻或未来日期
-
-3. **获取最新数据**：
-   - 测试数据仅供快速体验，**建议自行部署项目**获取实时数据
-   - 按照 [快速开始](#-快速开始) 部署运行项目
-   - 等待至少 1 天积累新闻数据后，即可查询最新热点
-
+1. **先看可用日期**。让客户端调用 `list_available_dates(source="local")`。仓库自带 **2025-12-30 至 2026-01-04** 的热榜和 RSS 样例，可试问「用 `search_news` 检索 2026 年 1 月 1 日包含 AI 的 5 条热榜新闻，附上链接」。
+2. **查询最新新闻**。按[快速开始](#-快速开始)完成一次采集，或用 `sync_from_remote` 同步远程数据。MCP 读取 `output/news/`、`output/rss/`、`output/search/` 下的 SQLite 文件。手动调用 `trigger_crawl` 会立即抓取热榜并尝试写入 SQLite。
+3. **查询网页内容**。用 `search_web_history` 检索已保存的搜索结果。要实时联网，配置搜索 API 密钥后调用 `live_web_search`。读取正文时，`read_article` 会将网址发给 DeepSeek Fetch 或 Jina Reader，请只传入公开链接。
 
 ### 1. 快速部署
 
@@ -3673,9 +3705,11 @@ Cherry Studio 提供 GUI 配置界面，5 分钟快速部署，复杂的部分�
 
 > 💡 **提示**：实际不建议一次性问多个问题。如果你选择的 AI 模型连下图的按顺序调用都无法做到，建议换一个。
 
-<img src="/_image/ai4.png" alt="mcp 使用效果图" width="600">
+<img src="_image/ai4.png" alt="mcp 使用效果图" width="600">
 
 <br>
+
+<a id="mcp-clients"></a>
 
 ## 🔌 MCP 客户端
 
@@ -3710,7 +3744,7 @@ TrendRadar MCP 服务支持标准的 Model Context Protocol (MCP) 协议，可�
    {
      "mcpServers": {
        "trendradar": {
-         "url": "http://localhost:3333/mcp",
+         "url": "http://127.0.0.1:3333/mcp",
          "description": "TrendRadar 新闻热点聚合分析"
        }
      }
@@ -3759,7 +3793,7 @@ TrendRadar MCP 服务支持标准的 Model Context Protocol (MCP) 协议，可�
 ```json
 {
   "trendradar": {
-    "url": "http://localhost:3333/mcp",
+    "url": "http://127.0.0.1:3333/mcp",
     "type": "streamableHttp",
     "autoApprove": [],
     "disabled": false
@@ -3843,15 +3877,10 @@ MCP Inspector 是官方调试工具，用于测试 MCP 连接：
    npx @modelcontextprotocol/inspector
    ```
 
-3. **在浏览器中连接**：
-   - 访问：`http://localhost:3333/mcp`
-   - 测试 "Ping Server" 功能验证连接
-   - 检查 "List Tools" 是否返回 17 个工具：
-     - 基础查询：get_latest_news, get_news_by_date, get_trending_topics
-     - 智能检索：search_news, find_related_news
-     - 高级分析：analyze_topic_trend, analyze_data_insights, analyze_sentiment, aggregate_news, compare_periods, generate_summary_report
-     - RSS 查询：get_latest_rss, search_rss, get_rss_feeds_status
-     - 系统管理：get_current_config, get_system_status, resolve_date_range
+3. **在 MCP Inspector 中连接**
+   - 选择 Streamable HTTP，填入 `http://127.0.0.1:3333/mcp`。如设置了 `MCP_HTTP_TOKEN`，请附上 `Authorization: Bearer <令牌>` 请求头。
+   - 用 **Ping Server** 测试连接，再用 **List Tools** 和 **List Resources** 核对 [31 个工具和 5 个资源](README-MCP-FAQ.md)。
+   - 选中 `list_available_dates`，输入 `{"source":"local"}` 做一次只读查询。
 
 </details>
 
@@ -3869,7 +3898,7 @@ MCP Inspector 是官方调试工具，用于测试 MCP 连接：
 ```json
 {
   "name": "trendradar",
-  "url": "http://localhost:3333/mcp",
+  "url": "http://127.0.0.1:3333/mcp",
   "type": "http",
   "description": "新闻热点聚合分析"
 }
@@ -3907,7 +3936,7 @@ MCP Inspector 是官方调试工具，用于测试 MCP 连接：
 
 **第一步，在服务器上启用认证。** 使用 TrendRadar MCP 5.0.0 或更高版本，运行 `python -c "import secrets; print(secrets.token_urlsafe(32))"` 生成令牌。不要把真实令牌提交到仓库。
 
-从源码启动时，在项目根目录的 `.env` 中设置 `MCP_HTTP_TOKEN`，然后重启 HTTP 服务。使用 Docker Compose 时，更新镜像和 Compose 文件，在 `docker/.env` 中用生成的值替换整个占位符。
+从源码启动时，在项目根目录的 `.env` 中设置 `MCP_HTTP_TOKEN`，然后重启 HTTP 服务。使用 Docker Compose 时，更新镜像和 Compose 文件，在宿主机环境中设置以下变量，用生成的令牌替换占位符。仓库中的 `docker/.env` 已被 Git 跟踪。
 
 ```dotenv
 MCP_HOST=127.0.0.1
@@ -3992,9 +4021,9 @@ ssh -N -L 127.0.0.1:13333:127.0.0.1:3333 user@your-vps
    - 查看客户端错误日志
 
 2. **HTTP 模式**：
-   - 确认服务已启动（访问 `http://localhost:3333/mcp`）
+   - 用 Streamable HTTP 连接 `http://127.0.0.1:3333/mcp`。只在浏览器地址栏打开网址无法验证 MCP 握手。
    - 检查防火墙设置
-   - 尝试使用 127.0.0.1 替代 localhost
+   - 遇到 401 时，核对 Bearer 令牌，并检查代理是否转发 `Authorization` 请求头。
 
 3. **通用检查**：
    - 重启客户端应用
@@ -4056,6 +4085,7 @@ ssh -N -L 127.0.0.1:13333:127.0.0.1:3333 user@your-vps
 
 ## Star History
 
+<!-- sync:star-history:start -->
 <a href="https://www.star-history.com/?type=date&repos=sansan0%2Ftrendradar">
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&theme=dark&legend=top-left" />
@@ -4063,6 +4093,7 @@ ssh -N -L 127.0.0.1:13333:127.0.0.1:3333 user@your-vps
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&legend=top-left" />
  </picture>
 </a>
+<!-- sync:star-history:end -->
 
 <br>
 

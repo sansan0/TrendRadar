@@ -102,6 +102,10 @@ class SearchTools:
             else:
                 # 不指定日期时，使用最新可用数据日期（而非 datetime.now()）
                 earliest, latest = self.data_service.get_available_date_range()
+                if include_rss:
+                    _, rss_latest = self.data_service.get_available_date_range(db_type="rss")
+                    if rss_latest is not None and (latest is None or rss_latest > latest):
+                        latest = rss_latest
 
                 if latest is None:
                     # 没有任何可用数据
@@ -150,7 +154,7 @@ class SearchTools:
 
                 current_date += timedelta(days=1)
 
-            if not all_matches:
+            if not all_matches and not include_rss:
                 # 获取可用日期范围用于错误提示
                 earliest, latest = self.data_service.get_available_date_range()
 

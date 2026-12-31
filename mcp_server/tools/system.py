@@ -292,6 +292,227 @@ class SystemManagementTools:
                 }
             }
 
+    def trigger_rss(self, feeds: Optional[List[str]] = None, include_items: bool = False) -> Dict:
+        """
+        手动触发一次 RSS 抓取任务（结果写入 output/rss 下的 SQLite）
+
+        Args:
+            feeds: RSS 源 id 列表，为空则抓取 config.yaml 中所有启用的源
+            include_items: 是否返回逐条内容，默认 False（只回摘要，省 token）
+
+        Returns:
+            抓取结果字典
+        """
+        import time as _time
+
+        try:
+            import yaml
+
+            from trendradar.crawler.rss import RSSFetcher, RSSFeedConfig
+            from trendradar.core.loader import _load_rss_config
+            from trendradar.storage.local import LocalStorageBackend
+            from trendradar.utils.time import DEFAULT_TIMEZONE
+            from ..services.cache_service import get_cache
+
+            # 直接读 config.yaml：不复用 _load_crawl_config，避免热榜被禁用时连带抓不了 RSS
+            config_path = self.project_root / "config" / "config.yaml"
+            if not config_path.exists():
+                return {
+                    "success": False,
+                    "error": {
+                        "code": "CONFIG_NOT_FOUND",
+                        "message": f"配置文件不存在: {config_path}",
+                    },
+                }
+
+            with open(config_path, "r", encoding="utf-8") as f:
+                config_data = yaml.safe_load(f) or {}
+
+            rss_cfg = _load_rss_config(config_data) or {}
+
+            if not rss_cfg.get("ENABLED", False):
+                return {
+                    "success": False,
+                    "error": {
+                        "code": "RSS_DISABLED",
+                        "message": "config.yaml 中 rss.enabled 为 false",
+                        "suggestion": "在 config/config.yaml 的 rss 段设置 enabled: true 后重启 MCP",
+                    },
+                }
+
+            feeds_raw = rss_cfg.get("FEEDS", []) or []
+            all_ids = [f.get("id", "") for f in feeds_raw if f.get("id")]
+            if not all_ids:
+                return {
+                    "success": False,
+                    "error": {
+                        "code": "NO_RSS_FEEDS",
+                        "message": "config.yaml 的 rss.feeds 为空",
+                        "suggestion": "在 config/config.yaml 的 rss.feeds 下添加 id / name / url",
+                    },
+                }
+
+            if feeds:
+                wanted = [str(x) for x in feeds]
+                unknown = [x for x in wanted if x not in all_ids]
+                if unknown:
+                    return {
+                        "success": False,
+                        "error": {
+                            "code": "INVALID_PARAMETER",
+                            "message": f"不支持的 RSS 源: {', '.join(unknown)}",
+                            "suggestion": f"支持的 RSS 源（来自 config.yaml）: {', '.join(all_ids)}",
+                        },
+                    }
+                targets = [f for f in feeds_raw if f.get("id") in wanted]
+            else:
+                targets = feeds_raw
+
+            feed_configs: List[RSSFeedConfig] = []
+            for fc in targets:
+                raw_max_items = fc.get("max_items", 50)
+                try:
+                    max_items = 50 if raw_max_items is None else int(raw_max_items)
+                except (TypeError, ValueError):
+                    max_items = 50
+
+                raw_max_age = fc.get("max_age_days")
+                max_age_days = None
+                if raw_max_age is not None:
+                    try:
+                        parsed_age = int(raw_max_age)
+                        max_age_days = parsed_age if parsed_age >= 0 else None
+                    except (TypeError, ValueError):
+                        max_age_days = None
+
+                cfg_obj = RSSFeedConfig(
+                    id=str(fc.get("id", "") or ""),
+                    name=str(fc.get("name", "") or "") or str(fc.get("id", "") or ""),
+                    url=str(fc.get("url", "") or ""),
+                    max_items=max_items,
+                    enabled=bool(fc.get("enabled", True)),
+                    max_age_days=max_age_days,
+                )
+                if cfg_obj.id and cfg_obj.url and cfg_obj.enabled:
+                    feed_configs.append(cfg_obj)
+
+            if not feed_configs:
+                return {
+                    "success": False,
+                    "error": {
+                        "code": "NO_ENABLED_RSS_FEEDS",
+                        "message": "没有启用的 RSS 源（需同时满足 id / url 非空且 enabled 不为 false）",
+                        "suggestion": "检查 config.yaml 中 rss.feeds 的 enabled / id / url 字段",
+                    },
+                }
+
+            freshness = rss_cfg.get("FRESHNESS_FILTER", {}) or {}
+            try:
+                default_max_age = int(freshness.get("MAX_AGE_DAYS", 3))
+            except (TypeError, ValueError):
+                default_max_age = 3
+            timezone = (config_data.get("app", {}) or {}).get("timezone", DEFAULT_TIMEZONE)
+
+            fetcher = RSSFetcher(
+                feeds=feed_configs,
+                request_interval=rss_cfg.get("REQUEST_INTERVAL", 2000),
+                timeout=rss_cfg.get("TIMEOUT", 15),
+                use_proxy=rss_cfg.get("USE_PROXY", False),
+                proxy_url=rss_cfg.get("PROXY_URL", ""),
+                timezone=timezone,
+                freshness_enabled=freshness.get("ENABLED", True),
+                default_max_age_days=default_max_age,
+            )
+
+            print(f"[MCP] 开始抓取 RSS，源数量: {len(feed_configs)}")
+            rss_data = fetcher.fetch_all()
+
+            save_success = False
+            save_error = ""
+            storage = LocalStorageBackend(
+                data_dir=str(self.project_root / "output"),
+                enable_txt=True, enable_html=True, timezone=timezone,
+            )
+            try:
+                save_success = bool(storage.save_rss_data(rss_data))
+            except Exception as e:  # noqa: BLE001
+                save_error = str(e)
+                print(f"[MCP] RSS 数据写入失败: {e}")
+            finally:
+                try:
+                    get_cache().clear()
+                    print("[System] 缓存已清除")
+                except Exception:  # noqa: BLE001
+                    pass
+                try:
+                    storage.cleanup()
+                except Exception:  # noqa: BLE001
+                    pass
+
+            items_by_feed = getattr(rss_data, "items", {}) or {}
+            id_to_name = getattr(rss_data, "id_to_name", {}) or {}
+            failed_ids = getattr(rss_data, "failed_ids", []) or []
+            total_items = sum(len(v) for v in items_by_feed.values())
+
+            result = {
+                "success": True,
+                "summary": {
+                    "description": "RSS 抓取任务执行结果",
+                    "task_id": f"rss_{int(_time.time())}",
+                    "status": "completed",
+                    "crawl_time": f"{getattr(rss_data, 'date', '')} {getattr(rss_data, 'crawl_time', '')}".strip(),
+                    "total_items": total_items,
+                    "feeds": [
+                        {
+                            "id": fid,
+                            "name": id_to_name.get(fid, fid),
+                            "items": len(items_by_feed.get(fid, [])),
+                        }
+                        for fid in items_by_feed
+                    ],
+                    "failed_feeds": failed_ids,
+                    "saved": save_success,
+                },
+            }
+
+            if save_success:
+                result["note"] = "RSS 数据已写入 output/rss 下的 SQLite，可用 get_latest_rss 查询"
+            else:
+                result["save_error"] = save_error
+                result["note"] = "抓取完成但写入 output/rss 失败，请检查目录权限 / 只读挂载"
+
+            if include_items:
+                def _to_dict(item) -> Dict:
+                    if isinstance(item, dict):
+                        return dict(item)
+                    out = {}
+                    for field in ("title", "url", "published_at", "pub_date", "author", "summary"):
+                        value = getattr(item, field, None)
+                        if value not in (None, ""):
+                            out[field] = value
+                    return out
+
+                result["data"] = [
+                    dict(_to_dict(item), feed_id=fid, feed_name=id_to_name.get(fid, fid))
+                    for fid, items in items_by_feed.items()
+                    for item in items
+                ]
+
+            return result
+
+        except MCPError as e:
+            return {"success": False, "error": e.to_dict()}
+        except Exception as e:  # noqa: BLE001
+            import traceback
+            return {
+                "success": False,
+                "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": str(e),
+                    "traceback": traceback.format_exc(),
+                },
+            }
+
     def _generate_simple_html(self, results: Dict, id_to_name: Dict, failed_ids: List, now) -> str:
         """生成简化的 HTML 报告"""
         html = """<!DOCTYPE html>

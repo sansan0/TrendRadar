@@ -85,9 +85,11 @@ async def get_platforms_resource() -> str:
     返回 config.yaml 中配置的所有平台信息，包括 ID 和名称。
     """
     tools = _get_tools()
-    config = await asyncio.to_thread(
+    result = await asyncio.to_thread(
         tools['config'].get_current_config, section="crawler"
     )
+    # get_current_config 返回 {"success","config","section","error"}，需先取 "config"
+    config = (result or {}).get("config") or {}
     return json.dumps({
         "platforms": config.get("platforms", []),
         "description": "TrendRadar 支持的热榜平台列表"
@@ -102,10 +104,18 @@ async def get_rss_feeds_resource() -> str:
     返回当前配置的所有 RSS 源信息。
     """
     tools = _get_tools()
+    result = await asyncio.to_thread(
+        tools['config'].get_current_config, section="rss"
+    )
+    config = (result or {}).get("config") or {}
     status = await asyncio.to_thread(tools['data'].get_rss_feeds_status)
     return json.dumps({
-        "feeds": status.get("today_feeds", {}),
-        "description": "TrendRadar 支持的 RSS 订阅源列表"
+        "enabled": config.get("enabled", False),
+        "feeds_total": config.get("feeds_total", 0),
+        "feeds_enabled": config.get("feeds_enabled", []),
+        "feeds": config.get("feeds", []),
+        "today_items": status.get("today_feeds", {}),
+        "description": "TrendRadar RSS 订阅源配置（config.yaml 的 rss 段）+ 今日已抓取条数"
     }, ensure_ascii=False, indent=2)
 
 
@@ -134,9 +144,10 @@ async def get_keywords_resource() -> str:
     返回 frequency_words.txt 中配置的关注词分组。
     """
     tools = _get_tools()
-    config = await asyncio.to_thread(
+    result = await asyncio.to_thread(
         tools['config'].get_current_config, section="keywords"
     )
+    config = (result or {}).get("config") or {}
     return json.dumps({
         "word_groups": config.get("word_groups", []),
         "total_groups": config.get("total_groups", 0),
@@ -961,6 +972,7 @@ async def get_current_config(
             - "keywords": 关键词配置
             - "weights": 权重配置
             - "web_search": 联网搜索配置（脱敏，不含明文 API Key）
+            - "rss": RSS 订阅配置（开关、源列表、新鲜度过滤）
 
     Returns:
         JSON格式的配置信息
@@ -1013,15 +1025,17 @@ async def check_version(
 async def trigger_crawl(
     platforms: Optional[List[str]] = None,
     save_to_local: bool = False,
-    include_url: bool = False
+    include_url: bool = False,
+    summary_only: bool = False
 ) -> str:
     """
-    手动触发一次爬取任务（可选持久化）
+    手动触发一次热榜爬取任务（只抓热榜，不含 RSS；RSS 请用 trigger_rss）
 
     Args:
         platforms: 平台ID列表，如 ['zhihu', 'weibo']，不指定则使用所有平台
         save_to_local: 是否保存到本地 output 目录，默认 False
         include_url: 是否包含URL链接，默认False（节省token）
+        summary_only: 是否只返回摘要（省略逐条新闻），默认 False 保持原有返回结构
 
     Returns:
         JSON格式的任务状态信息，包含成功/失败平台列表和新闻数据
@@ -1029,11 +1043,45 @@ async def trigger_crawl(
     Examples:
         - trigger_crawl(platforms=['zhihu'])
         - trigger_crawl(save_to_local=True)
+        - trigger_crawl(summary_only=True)
     """
     tools = _get_tools()
     result = await asyncio.to_thread(
         tools['system'].trigger_crawl,
         platforms=platforms, save_to_local=save_to_local, include_url=include_url
+    )
+    if summary_only and isinstance(result, dict) and "data" in result:
+        result = dict(result)
+        omitted = len(result.pop("data") or [])
+        result["data_omitted"] = omitted
+        result["data_hint"] = "已省略逐条数据；需要时去掉 summary_only 再调用"
+    return json.dumps(result, ensure_ascii=False, indent=2)
+
+
+@mcp.tool
+async def trigger_rss(
+    feeds: Optional[List[str]] = None,
+    include_items: bool = False
+) -> str:
+    """
+    手动触发一次 RSS 抓取任务（结果写入 output/rss 下的 SQLite）
+
+    Args:
+        feeds: RSS 源 id 列表，如 ['hacker-news']，不指定则抓取所有启用的源
+        include_items: 是否返回逐条内容，默认 False（只回摘要）
+
+    Returns:
+        JSON 格式的任务状态：每个源的抓取条数、失败源、是否已入库
+
+    Examples:
+        - trigger_rss()
+        - trigger_rss(feeds=['hacker-news'])
+        - trigger_rss(include_items=True)
+    """
+    tools = _get_tools()
+    result = await asyncio.to_thread(
+        tools['system'].trigger_rss,
+        feeds=feeds, include_items=include_items
     )
     return json.dumps(result, ensure_ascii=False, indent=2)
 
@@ -1416,6 +1464,7 @@ def run_server(
     print("    20. get_system_status        - 获取系统运行状态")
     print("    21. check_version            - 检查版本更新（对比本地与远程版本）")
     print("    22. trigger_crawl            - 手动触发爬取任务")
+    print("    22b. trigger_rss            - 手动触发 RSS 抓取任务")
     print()
     print("    === 存储同步工具 ===")
     print("    23. sync_from_remote         - 从远程存储拉取数据到本地")

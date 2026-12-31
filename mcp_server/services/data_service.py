@@ -610,6 +610,36 @@ class DataService:
                 "api_key_configured": api_key_configured,
             }
 
+        if section == "all" or section == "rss":
+            from trendradar.core.loader import _load_rss_config
+
+            rss_cfg = _load_rss_config(config_data) or {}
+            feeds_raw = rss_cfg.get("FEEDS", []) or []
+            rss_config = {
+                "enabled": bool(rss_cfg.get("ENABLED", False)),
+                "request_interval": rss_cfg.get("REQUEST_INTERVAL", 2000),
+                "timeout": rss_cfg.get("TIMEOUT", 15),
+                "use_proxy": rss_cfg.get("USE_PROXY", False),
+                "proxy_url": rss_cfg.get("PROXY_URL", ""),
+                "freshness_filter": rss_cfg.get("FRESHNESS_FILTER", {}),
+                "feeds_total": len(feeds_raw),
+                "feeds_enabled": [
+                    f.get("id", "") for f in feeds_raw
+                    if f.get("enabled", True) and f.get("id") and f.get("url")
+                ],
+                "feeds": [
+                    {
+                        "id": f.get("id", ""),
+                        "name": f.get("name", ""),
+                        "url": f.get("url", ""),
+                        "enabled": f.get("enabled", True),
+                        "max_items": f.get("max_items", 50),
+                        "max_age_days": f.get("max_age_days"),
+                    }
+                    for f in feeds_raw
+                ],
+            }
+
         # 组装结果
         if section == "all":
             result = {
@@ -618,6 +648,7 @@ class DataService:
                 "keywords": keywords_config,
                 "weights": weights_config,
                 "web_search": web_search_config,
+                "rss": rss_config,
             }
         elif section == "crawler":
             result = crawler_config
@@ -629,6 +660,8 @@ class DataService:
             result = weights_config
         elif section == "web_search":
             result = web_search_config
+        elif section == "rss":
+            result = rss_config
         else:
             result = {}
 

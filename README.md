@@ -3575,6 +3575,8 @@ GitHub Actions 使用 GitHub Secrets，Docker Compose 使用宿主机环境变�
 | **Google Gemini** | `gemini/gemini-3.5-flash-lite` | LiteLLM 明确标记不支持温度的模型会自动跳过该参数 |
 | **OpenAI 兼容网关** | `openai/网关给出的模型名` | 将 `AI_API_BASE` 设为网关的基础地址 |
 
+托管网关 MartLLM（https://martllm.com）可以按这一行配置：`AI_API_BASE=https://api.martllm.com/v1`，`AI_MODEL=openai/deepseek/deepseek-v3.2`。
+
 > 💡 **新特性**：现已基于 [LiteLLM](https://github.com/BerriAI/litellm) 统一接口，支持 100+ AI 提供商，配置更简单、错误处理更完善。
 
 **可选配置项**

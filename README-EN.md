@@ -3573,6 +3573,8 @@ Use GitHub Secrets for Actions, host environment variables for Docker Compose, o
 | **Google Gemini** | `gemini/gemini-3.5-flash-lite` | TrendRadar omits temperature when LiteLLM reports it as unsupported |
 | **OpenAI-compatible gateway** | `openai/<gateway-model-id>` | Set `AI_API_BASE` to the gateway's base URL |
 
+One hosted gateway that fits this row is [MartLLM](https://martllm.com): set `AI_API_BASE=https://api.martllm.com/v1` and `AI_MODEL=openai/deepseek/deepseek-v3.2`.
+
 > 💡 **New Feature**: Now based on [LiteLLM](https://github.com/BerriAI/litellm) unified interface, supporting 100+ AI providers with simpler configuration and better error handling.
 
 **Optional settings**

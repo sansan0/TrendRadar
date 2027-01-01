@@ -751,7 +751,8 @@ class SearchTools:
 
             # 收集所有相关新闻
             all_related_news = []
-            
+            missing_dates = []
+
             for search_date in search_dates:
                 try:
                     all_titles, id_to_name, _ = self.data_service.parser.read_all_titles_for_date(search_date)
@@ -790,6 +791,11 @@ class SearchTools:
                                 
                                 all_related_news.append(news_item)
                                 
+                except DataNotFoundError:
+                    # 该日期没有数据，继续下一天；全部日期都没有数据时才报错
+                    missing_dates.append(search_date.strftime("%Y-%m-%d"))
+                    if len(missing_dates) == len(search_dates):
+                        raise
                 except (OSError, KeyError, TypeError, ValueError):
                     # 某天数据读取失败，跳过
                     continue
@@ -816,7 +822,8 @@ class SearchTools:
                     "date_range": {
                         "start": min(search_dates).strftime("%Y-%m-%d"),
                         "end": max(search_dates).strftime("%Y-%m-%d")
-                    } if search_dates else None
+                    } if search_dates else None,
+                    "missing_dates": sorted(missing_dates)
                 },
                 "data": results,
                 "statistics": {

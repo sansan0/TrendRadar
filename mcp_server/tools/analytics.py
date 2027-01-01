@@ -740,7 +740,8 @@ class AnalyticsTools:
                             news_item = {
                                 "platform": platform_name,
                                 "title": title,
-                                "ranks": info.get("ranks", []),
+                                # 复制一份：下面合并多天排名时会修改它，而 info 属于共享缓存
+                                "ranks": list(info.get("ranks", [])),
                                 "count": len(info.get("ranks", [])),
                                 "date": current_date.strftime("%Y-%m-%d")
                             }

@@ -176,9 +176,10 @@ class ParserService:
 
         if news_ids:
             placeholders = ",".join("?" * len(news_ids))
+            # rank=0 是脱榜标记，不是名次，与存储层一样排除
             cursor.execute(f"""
                 SELECT news_item_id, rank FROM rank_history
-                WHERE news_item_id IN ({placeholders})
+                WHERE news_item_id IN ({placeholders}) AND rank != 0
                 ORDER BY news_item_id, crawl_time
             """, news_ids)
 

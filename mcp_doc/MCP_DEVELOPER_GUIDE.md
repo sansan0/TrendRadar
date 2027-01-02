@@ -385,7 +385,7 @@ class SearchTools:
        if query.lower() in text.lower():
            return True, 1.0
 
-       # 2. 整体相似度（使用 difflib.SequenceMatcher）
+       # 2. 转小写后若无共同字符，相似度为 0（两个空串为 1），其余情况使用 difflib.SequenceMatcher
        similarity = self._calculate_similarity(query, text)
        if similarity >= threshold:
            return True, similarity

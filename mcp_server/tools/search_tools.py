@@ -348,8 +348,11 @@ class SearchTools:
         Returns:
             相似度分数 (0-1之间)
         """
-        # 使用 difflib.SequenceMatcher 计算序列相似度
-        return SequenceMatcher(None, text1.lower(), text2.lower()).ratio()
+        left, right = text1.lower(), text2.lower()
+        # 没有共同字符时匹配长度为 0，但两个空字符串的相似度为 1。
+        if left and set(left).isdisjoint(right):
+            return 0.0
+        return SequenceMatcher(None, left, right).ratio()
 
     def _fuzzy_match(self, query: str, text: str, threshold: float = 0.3) -> Tuple[bool, float]:
         """

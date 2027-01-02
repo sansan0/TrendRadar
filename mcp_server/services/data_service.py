@@ -839,12 +839,12 @@ class DataService:
                         url = info.get("url", "")
                         if url and url in seen_urls:
                             continue
-                        if url:
-                            seen_urls.add(url)
 
                         # 关键词匹配（标题或摘要）
                         summary = info.get("summary", "")
                         if keyword.lower() in title.lower() or keyword.lower() in summary.lower():
+                            if url:
+                                seen_urls.add(url)
                             rss_item = {
                                 "title": title,
                                 "feed_id": feed_id,
